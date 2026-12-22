@@ -127,9 +127,9 @@ Computer Vision, First Principles, Coursera
 | [Comment Toxicity](https://github.com/Abhinav1296/Comment-Toxicity) | Flags toxic comments, DistilBERT |
 | [Food Waste Management](https://github.com/Abhinav1296/Food-Waste-Management) | Tracks surplus food and claims |
 | [Fish Classification](https://github.com/Abhinav1296/Multiclass-Fish-Classification) | Sorts fish photos, 11 categories |
-| [PhonePe Insights](https://github.com/Abhinav1296/PhonePe-Transaction-User-Insights) | PhonePe data in MySQL with a dashboard ([live](https://phone-pe-transaction-user-insights.vercel.app)) |
+| [PhonePe Insights](https://github.com/Abhinav1296/PhonePe-Transaction-User-Insights) | PhonePe data in MySQL with a dashboard |
 | [Yes Bank Stock Prediction](https://github.com/Abhinav1296/Yes-Bank-Closing-Stock-Prediction) | Price regression, test R² 0.98 |
-| [CosmoBot Planner](https://github.com/Abhinav1296/CosmoBot-Meeting-Planner) | Meeting planner web app ([live](https://cosmo-bot-meeting-planner.vercel.app)) |
+| [CosmoBot Planner](https://github.com/Abhinav1296/CosmoBot-Meeting-Planner) | Meeting planner web app |
 | [FitLife](https://github.com/Abhinav1296/FitLife) | Fitness website |
 
 </details>

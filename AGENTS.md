@@ -27,7 +27,7 @@ A project's `building` is one of `face`, `brain`, `ecg`, `sound`, `flowchart`, `
 
 `.github/workflows/update.yml`:
 
-- every day: fetches the list of public repositories. A new repository joins the table once it has a description or a README.
+- every day: fetches the list of public repositories. A new repository joins the table once it has a description or a README. Its "live" link is the website set on the repository, and is left out while that site answers 404.
 - every Monday: fetches the contribution year. If it changed, the year is drawn again.
 - on a push to `main`: rebuilds, and redraws only pictures whose content changed.
 - by hand (Actions, "Update profile", "Run workflow"): name pictures to force them. Needed after a change in `scene/`, because the workflow notices changed content but not changed scene code.
