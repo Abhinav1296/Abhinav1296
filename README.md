@@ -1,4 +1,4 @@
-<!-- Written by tools/build.mjs from content.json. Change content.json, not this file. See AGENTS.md. -->
+<!-- Written by tools/build.mjs from content.json. Change content.json, not this file: the daily run writes it again. See AGENTS.md. -->
 
 <details>
 <summary>Click the city to see every project

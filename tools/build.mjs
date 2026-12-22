@@ -25,7 +25,7 @@ const others = repositories.filter(r => !hidden.has(r.name.toLowerCase())).map(r
 const table = '| Repository | What it does |\n| :-- | :-- |\n' + others.map(r => `| [${r.name.replace(/\|/g, ' ')}](${r.url}) | ${r.text.replace(/\|/g, ' ').replace(/</g, '&lt;')}${/^https?:/.test(r.demo) ? ` ([live](${r.demo}))` : ''} |`).join('\n');
 const work = C.work.map(w => `**${w.company}**, ${w.role}, ${w.when}<br>\n${w.text}${w.built ? ` Built so far: ${and(w.built)}.` : ''}`).join('\n\n');
 
-write('README.md', `<!-- Written by tools/build.mjs from content.json. Change content.json, not this file. See AGENTS.md. -->
+write('README.md', `<!-- Written by tools/build.mjs from content.json. Change content.json, not this file: the daily run writes it again. See AGENTS.md. -->
 
 <details>
 <summary>Click the city to see every project
