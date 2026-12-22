@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{name}}</title>
+<meta name="description" content="{{name}}, {{role}}. His projects as a city you can fly through.">
+<style>
+@font-face{font-family:Jost;src:url(jost.ttf);font-weight:100 900;font-display:swap}
+:root{--bg:#100f0e;--ink:#f3ece1;--soft:#b3a797;--gold:#f0b45c;--ease:cubic-bezier(.33,0,.2,1)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 18px/1.5 Jost,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+main{width:min(1400px,100% - 48px,(100vh - 170px)*1.842);margin:24px auto 72px;min-width:min(720px,100% - 48px)}
+h1,h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+.stage{position:relative;aspect-ratio:1400/760;border-radius:14px;overflow:hidden;background:#17130f center/cover;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.projects .stage{background-image:url(assets/flight.jpg)}.year .stage{background-image:url(assets/year.jpg)}
+.film,.m{position:absolute;inset:0;width:100%;height:100%}.film{isolation:isolate}.m{object-fit:cover;opacity:0;will-change:opacity}
+nav{display:grid;grid-template-columns:repeat(6,1fr);margin-top:10px}
+nav a{position:relative;padding:12px 4px;text-align:center;color:var(--soft);text-decoration:none;font-weight:500;transition:color .2s var(--ease)}
+nav a::after{content:"";position:absolute;left:18%;right:18%;bottom:6px;height:2px;border-radius:2px;background:var(--gold);transform:scaleX(0);transition:transform .35s var(--ease)}
+nav a[data-on],nav a:hover{color:var(--ink)}nav a[data-on]::after{transform:none}
+a:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:6px}
+.line{margin:4px 0 0;min-height:27px;text-align:center;color:var(--soft)}.line a{color:var(--gold);text-underline-offset:4px;text-decoration-thickness:1px;margin-left:8px;white-space:nowrap}
+.year{margin-top:64px}
+.year svg,.months{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.year svg path{fill:none;stroke:#ffe2ae;stroke-width:1.6;vector-effect:non-scaling-stroke;stroke-linejoin:round}.year svg .f{fill:rgba(255,214,140,.35);stroke:none}
+.months{opacity:0;transition:opacity .3s var(--ease)}[data-view=over] .months{opacity:1}
+.months span{position:absolute;transform:translate(-115%,-20%);font-weight:500;line-height:1;color:#ffe9c9;text-shadow:0 0 6px #000,0 1px 3px #000}
+.tip{position:absolute;transform:translate(-50%,calc(-100% - 12px));padding:8px 14px;border-radius:9px;background:rgba(18,15,12,.92);color:var(--soft);font-size:15px;line-height:1.35;text-align:center;white-space:nowrap;pointer-events:none;box-shadow:0 6px 24px rgba(0,0,0,.45)}
+.tip b{display:block;color:var(--ink);font-weight:600}
+@media(max-width:640px){main{width:calc(100% - 24px);margin-top:12px;min-width:0}.stage{aspect-ratio:4/5}.year .stage{aspect-ratio:5/6;background-image:url(assets/year-phone.jpg)}.projects .stage{background-image:url(assets/flight-phone.jpg)}nav{grid-template-columns:1fr 1fr 1.12fr}nav a{padding:12px 0;font-size:16px;white-space:nowrap}.line{min-height:81px;font-size:16px;text-wrap:balance;padding:0 6px}.line a{margin-left:4px}.year{margin-top:36px}}
+@media(prefers-reduced-motion:reduce){html:not([data-motion=play]) *{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>{{name}}, {{role}}</h1>
+<section class="projects" aria-label="Projects">
+<div class="stage"><div class="film" aria-hidden="true"></div></div>
+<nav>
+{{projects}}
+</nav>
+<p class="line" aria-live="polite">{{line}}</p>
+</section>
+<section class="year" aria-label="Contributions">
+<h2>{{total}} contributions in the last year</h2>
+<div class="stage"><div class="film" aria-hidden="true"></div><div class="months" aria-hidden="true"></div><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg><div class="tip" hidden></div></div>
+</section>
+</main>
+<script src="data.js"></script><script src="city.js"></script>
+</body>
+</html>

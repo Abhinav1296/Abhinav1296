@@ -1,0 +1,14 @@
+{
+  "name": "profile",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "media": "git clone --depth 1 --branch media https://github.com/Abhinav1296/Abhinav1296 media",
+    "refresh": "node tools/refresh.mjs --year",
+    "build": "node tools/build.mjs",
+    "plan": "node tools/plan.mjs",
+    "preview": "node tools/build.mjs && node tools/preview.mjs",
+    "check": "node tools/check.mjs"
+  }
+}

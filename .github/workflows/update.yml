@@ -1,0 +1,104 @@
+# Keeps the profile current by itself.
+#   every day      repository list
+#   every Monday   the contribution year, drawn again if it changed (about an hour, on up to 20 of GitHub's computers, free for public repositories)
+#   on a push      README and page again, and only the pictures whose content changed
+#   by hand        Actions > Update profile > Run workflow; name pictures to force them, for example after changing scene/
+name: Update profile
+on:
+  schedule: [{ cron: '23 4 * * 0,2-6' }, { cron: '23 4 * * 1' }]
+  push:
+    branches: [main]
+    paths: [content.json, 'data/**', 'scene/**', 'site/**', 'tools/**', '.github/workflows/update.yml']
+  workflow_dispatch:
+    inputs:
+      pictures: { description: 'Pictures to draw again ("year year-over", or "all"). Empty: only what is out of date.', required: false }
+      year: { description: 'Fetch the contribution year now', type: boolean, default: true }
+concurrency: { group: update, cancel-in-progress: false }
+permissions: { contents: write, pages: write, id-token: write }
+
+jobs:
+  facts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs: { pictures: '${{ steps.plan.outputs.pictures }}', parts: '${{ steps.plan.outputs.parts }}', shards: '${{ steps.plan.outputs.shards }}', sha: '${{ steps.save.outputs.sha }}' }
+    steps:
+      - uses: actions/checkout@v7
+        with: { ref: main }
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - name: Get what is already drawn
+        run: |
+          git fetch -q --depth 1 origin media
+          mkdir -p media && git show FETCH_HEAD:drawn.json > media/drawn.json
+      - name: Fetch repositories and contributions
+        env: { GITHUB_TOKEN: '${{ github.token }}', YEAR: "${{ github.event.schedule == '23 4 * * 1' || inputs.year }}" }
+        run: |
+          if [ "$YEAR" = true ]; then node tools/refresh.mjs --year; else node tools/refresh.mjs; fi
+      - run: node tools/build.mjs
+      - name: Save README and data
+        id: save
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md data
+          git diff --cached --quiet || git commit -qm "Update profile"
+          git pull -q --rebase origin main && git push -q origin HEAD:main
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - name: Decide what to draw
+        id: plan
+        env: { PICTURES: '${{ inputs.pictures }}' }
+        run: node tools/plan.mjs --github "$PICTURES"
+
+  draw:
+    needs: facts
+    if: needs.facts.outputs.pictures != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy: { fail-fast: false, matrix: { part: '${{ fromJSON(needs.facts.outputs.shards) }}' } }
+    steps:
+      - uses: actions/checkout@v7
+        with: { ref: '${{ needs.facts.outputs.sha }}' }
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - env: { PICTURES: '${{ needs.facts.outputs.pictures }}' }
+        run: node tools/render.mjs $PICTURES --software --shard ${{ matrix.part }}/${{ needs.facts.outputs.parts }}
+      - uses: actions/upload-artifact@v7
+        with: { name: 'frames-${{ matrix.part }}', path: build/frames, retention-days: 1, compression-level: 0, if-no-files-found: error }
+
+  publish:
+    needs: [facts, draw]
+    # when nothing had to be drawn, only a push or a run by hand can have changed the page
+    if: ${{ !cancelled() && needs.facts.result == 'success' && (needs.draw.result == 'success' || (needs.draw.result == 'skipped' && github.event_name != 'schedule')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    environment: { name: github-pages, url: '${{ steps.page.outputs.page_url }}' }
+    steps:
+      - uses: actions/checkout@v7
+        with: { ref: '${{ needs.facts.outputs.sha }}' }
+      - uses: actions/checkout@v7
+        with: { ref: media, path: media }
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - name: Collect the frames
+        if: needs.draw.result == 'success'
+        uses: actions/download-artifact@v8
+        with: { pattern: frames-*, path: build/frames, merge-multiple: true }
+      - name: Make pictures and films
+        if: needs.draw.result == 'success'
+        env: { PICTURES: '${{ needs.facts.outputs.pictures }}' }
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -yqq ffmpeg
+          node tools/finish.mjs $PICTURES
+      - run: node tools/check.mjs
+      - name: Replace the media branch (one commit, so old pictures never pile up)
+        if: needs.draw.result == 'success'
+        working-directory: media
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -q --orphan fresh && git add -A && git commit -qm "Pictures and films" && git push -qf origin fresh:media
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with: { path: build/site }
+      - id: page
+        uses: actions/deploy-pages@v5

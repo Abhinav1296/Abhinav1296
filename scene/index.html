@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><title>Scene renderer</title>
+<!-- Opened by tools/render.mjs, one frame at a time. To look at a frame by hand: node tools/render.mjs --try year 100 -->
+<body style="margin:0;background:#000"><canvas id="c"></canvas>
+<script type="module">
+import { size } from './engine.js';
+import * as projects from './projects.js';import * as year from './year.js';import * as rest from './work-tools.js';
+const get=async f=>(await fetch(f)).json();const content=await get('/content.json');
+projects.init(content);rest.init(content);year.init(await get('/data/contributions.json'));
+const all=[projects,year,rest];let last;
+// draw scene "name" at w x h, moment t (0 to 1), spp light samples per pixel; answers with a PNG as a data address
+window.shot=(name,w,h,t,spp)=>{const m=all.find(m=>name in m.scenes);if(!m)throw Error('no scene called '+name);if(last&&last!==m)all.forEach(a=>a.forget());last=m;size(w,h);return m.scenes[name](t,spp,h>w)};
+window.ready=1;
+</script>

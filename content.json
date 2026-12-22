@@ -1,0 +1,214 @@
+{
+  "user": "Abhinav1296",
+  "name": "Abhinav Viswanathula",
+  "role": "AI/ML engineer",
+  "place": "Guntur, Andhra Pradesh",
+  "about": "I train vision and language models and put them behind working web apps. My medical work reads ECG images and brain MRI scans. At Magizh Technologies I build full stack products.",
+  "facts": [
+    "B.Tech in Computer Science at LPU, 2023 to 2027.",
+    "President of the Brain Masters Analytical Club."
+  ],
+  "links": [
+    {
+      "name": "Portfolio",
+      "url": "https://abhiii.me"
+    },
+    {
+      "name": "LinkedIn",
+      "url": "https://linkedin.com/in/abhinav1296"
+    },
+    {
+      "name": "Email",
+      "url": "mailto:abhi.pandu1296@gmail.com"
+    },
+    {
+      "name": "Hugging Face",
+      "url": "https://huggingface.co/Abhinav23124"
+    }
+  ],
+  "cityLine": "Computer vision, medical imaging and retrieval.",
+  "projects": [
+    {
+      "name": "TriGuard-DF",
+      "building": "face",
+      "text": "Checks a video three ways, by pixels, frequencies and skin pulse, and says whether it is real or fake.",
+      "url": "https://github.com/Abhinav1296/Deepfake-Detection",
+      "demo": "https://huggingface.co/spaces/Abhinav23124/Deepfake-Detection"
+    },
+    {
+      "name": "Brain Tumor",
+      "building": "brain",
+      "text": "Sorts brain MRI scans into three tumour types or no tumour, then writes a PDF report.",
+      "url": "https://github.com/Abhinav1296/Brain-Tumor-Detection"
+    },
+    {
+      "name": "AI Cardiologist",
+      "building": "ecg",
+      "text": "Reads a picture of a 12-lead ECG and marks the region that led to its answer.",
+      "url": "https://abhiii.me",
+      "linkText": "See it in the portfolio"
+    },
+    {
+      "name": "Swara",
+      "building": "sound",
+      "text": "A music app for Telugu songs only, with synced lyrics.",
+      "url": "https://github.com/Abhinav1296/swara-music"
+    },
+    {
+      "name": "ChartGenie",
+      "building": "flowchart",
+      "text": "Turns a process described in plain words into a flowchart you can edit by hand.",
+      "url": "https://github.com/Abhinav1296/chartgenie"
+    },
+    {
+      "name": "Civic Ray",
+      "building": "page",
+      "text": "Answers questions about municipal bye-laws and cites the page each answer came from.",
+      "url": "https://github.com/Abhinav1296/Civic-Ray",
+      "demo": "https://huggingface.co/spaces/Abhinav23124/Civic-Ray"
+    }
+  ],
+  "work": [
+    {
+      "company": "Magizh Technologies",
+      "role": "AI full stack developer",
+      "when": "Sep 2026 to now",
+      "text": "Working across the company's products, on both the AI and the full stack side.",
+      "built": [
+        "LMS",
+        "EMS",
+        "Learn MS",
+        "KOT",
+        "and more"
+      ]
+    },
+    {
+      "company": "Vaishnav Technologies",
+      "role": "Machine learning intern",
+      "when": "Jul to Oct 2025",
+      "text": "Analysis of COVID-19 case and vaccination data."
+    },
+    {
+      "company": "Labmentix",
+      "role": "Machine learning intern",
+      "when": "Jun to Sep 2025",
+      "text": "Comment toxicity, stock forecasting, image classification and dashboards."
+    }
+  ],
+  "tools": [
+    {
+      "group": "Models",
+      "items": [
+        "Python",
+        "PyTorch",
+        "TensorFlow",
+        "scikit-learn",
+        "OpenCV",
+        "Hugging Face",
+        "Keras"
+      ]
+    },
+    {
+      "group": "Apps",
+      "items": [
+        "FastAPI",
+        "Flask",
+        "React",
+        "JavaScript",
+        "TypeScript",
+        "Streamlit",
+        "LangChain"
+      ]
+    },
+    {
+      "group": "Data and delivery",
+      "items": [
+        "NumPy",
+        "Pandas",
+        "PostgreSQL",
+        "MongoDB",
+        "Docker",
+        "Kubernetes",
+        "GitHub"
+      ]
+    }
+  ],
+  "certificates": [
+    {
+      "name": "Google Data Analytics",
+      "from": "Google, Coursera"
+    },
+    {
+      "name": "Machine Learning",
+      "from": "Stanford and DeepLearning.AI"
+    },
+    {
+      "name": "Computer Vision",
+      "from": "First Principles, Coursera"
+    }
+  ],
+  "repositories": {
+    "hide": [
+      "Abhinav1296",
+      "abhinav-portfolio",
+      "Abhinav1296.github.io",
+      "Brain-Tumour-Prediction",
+      "teaching",
+      "deep-learning"
+    ],
+    "show": 14,
+    "written": {
+      "fridge": {
+        "name": "Frost",
+        "text": "Turns a fridge photo into meals",
+        "demo": "https://fridge-mu-fawn.vercel.app"
+      },
+      "shl-assessment-recommender": {
+        "name": "SHL Recommender",
+        "text": "Picks hiring tests from a chat"
+      },
+      "Autonomous-AST-Refactorer": {
+        "name": "AST Refactorer",
+        "text": "Agent that cleans Python imports"
+      },
+      "PhonePe-Pulse-Dashboard": {
+        "name": "PhonePe Pulse",
+        "text": "Payment data by state and quarter"
+      },
+      "RAG": {
+        "name": "RAG Workbench",
+        "text": "Working notes on retrieval, in code"
+      },
+      "azure-iris-mlops": {
+        "name": "Azure Iris MLOps",
+        "text": "Tested model service on Azure"
+      },
+      "Comment-Toxicity": {
+        "name": "Comment Toxicity",
+        "text": "Flags toxic comments, DistilBERT"
+      },
+      "Yes-Bank-Closing-Stock-Prediction": {
+        "name": "Yes Bank Stock Prediction",
+        "text": "Price regression, test R² 0.98"
+      },
+      "Multiclass-Fish-Classification": {
+        "name": "Fish Classification",
+        "text": "Sorts fish photos, 11 categories"
+      },
+      "CosmoBot-Meeting-Planner": {
+        "name": "CosmoBot Planner",
+        "text": "Meeting planner web app"
+      },
+      "Food-Waste-Management": {
+        "name": "Food Waste Management",
+        "text": "Tracks surplus food and claims"
+      },
+      "Global-Vaccination-Analysis": {
+        "name": "Vaccination Analysis",
+        "text": "Notebook and Power BI report"
+      },
+      "FitLife": {"name": "FitLife", "text": "Fitness website"},
+      "PhonePe-Transaction-User-Insights": {"name": "PhonePe Insights", "text": "PhonePe data in MySQL with a dashboard"}
+    }
+  }
+}

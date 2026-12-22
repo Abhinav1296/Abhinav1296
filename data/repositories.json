@@ -1,0 +1,198 @@
+[
+ {
+  "name": "RAG",
+  "url": "https://github.com/Abhinav1296/RAG",
+  "about": "",
+  "demo": "",
+  "pushed": "2026-12-17"
+ },
+ {
+  "name": "fridge",
+  "url": "https://github.com/Abhinav1296/fridge",
+  "about": "",
+  "demo": "https://fridge-mu-fawn.vercel.app",
+  "pushed": "2026-12-08"
+ },
+ {
+  "name": "azure-iris-mlops",
+  "url": "https://github.com/Abhinav1296/azure-iris-mlops",
+  "about": "",
+  "demo": "",
+  "pushed": "2026-12-08"
+ },
+ {
+  "name": "teaching",
+  "url": "https://github.com/Abhinav1296/teaching",
+  "about": "",
+  "demo": "",
+  "pushed": "2026-10-06"
+ },
+ {
+  "name": "Abhinav1296.github.io",
+  "url": "https://github.com/Abhinav1296/Abhinav1296.github.io",
+  "about": "",
+  "demo": "",
+  "pushed": "2026-08-28"
+ },
+ {
+  "name": "deep-learning",
+  "url": "https://github.com/Abhinav1296/deep-learning",
+  "about": "",
+  "demo": "",
+  "pushed": "2026-08-25"
+ },
+ {
+  "name": "swara-music",
+  "url": "https://github.com/Abhinav1296/swara-music",
+  "about": "An Apple Music–style player focused exclusively on Telugu music, with lyrics",
+  "demo": "",
+  "pushed": "2026-08-20"
+ },
+ {
+  "name": "Autonomous-AST-Refactorer",
+  "url": "https://github.com/Abhinav1296/Autonomous-AST-Refactorer",
+  "about": "",
+  "demo": "",
+  "pushed": "2026-08-16"
+ },
+ {
+  "name": "chartgenie",
+  "url": "https://github.com/Abhinav1296/chartgenie",
+  "about": "Transform Ideas into Professional Flowcharts with AI",
+  "demo": "",
+  "pushed": "2026-07-13"
+ },
+ {
+  "name": "PhonePe-Pulse-Dashboard",
+  "url": "https://github.com/Abhinav1296/PhonePe-Pulse-Dashboard",
+  "about": "",
+  "demo": "",
+  "pushed": "2026-07-06"
+ },
+ {
+  "name": "shl-assessment-recommender",
+  "url": "https://github.com/Abhinav1296/shl-assessment-recommender",
+  "about": "",
+  "demo": "",
+  "pushed": "2026-07-02"
+ },
+ {
+  "name": "Deepfake-Detection",
+  "url": "https://github.com/Abhinav1296/Deepfake-Detection",
+  "about": "Three-branch AI analysis using Spatial, Spectral & Physiological signals",
+  "demo": "",
+  "pushed": "2026-07-02"
+ },
+ {
+  "name": "Civic-Ray",
+  "url": "https://github.com/Abhinav1296/Civic-Ray",
+  "about": "CIVIC-RAY is an intelligent Retrieval-Augmented Generation (RAG) platform designed to democratize access to Indian municipal bye-laws",
+  "demo": "",
+  "pushed": "2026-06-30"
+ },
+ {
+  "name": "Brain-Tumor-Detection",
+  "url": "https://github.com/Abhinav1296/Brain-Tumor-Detection",
+  "about": "",
+  "demo": "",
+  "pushed": "2026-06-29"
+ },
+ {
+  "name": "abhinav-portfolio",
+  "url": "https://github.com/Abhinav1296/abhinav-portfolio",
+  "about": "",
+  "demo": "https://abhinav-portfolio-six-alpha.vercel.app",
+  "pushed": "2026-02-10"
+ },
+ {
+  "name": "Global-Vaccination-Analysis",
+  "url": "https://github.com/Abhinav1296/Global-Vaccination-Analysis",
+  "about": "",
+  "demo": "",
+  "pushed": "2025-09-07"
+ },
+ {
+  "name": "Comment-Toxicity",
+  "url": "https://github.com/Abhinav1296/Comment-Toxicity",
+  "about": "",
+  "demo": "",
+  "pushed": "2025-08-27"
+ },
+ {
+  "name": "Food-Waste-Management",
+  "url": "https://github.com/Abhinav1296/Food-Waste-Management",
+  "about": "",
+  "demo": "",
+  "pushed": "2025-08-21"
+ },
+ {
+  "name": "Multiclass-Fish-Classification",
+  "url": "https://github.com/Abhinav1296/Multiclass-Fish-Classification",
+  "about": "",
+  "demo": "",
+  "pushed": "2025-08-09"
+ },
+ {
+  "name": "Shopper-Spectrum",
+  "url": "https://github.com/Abhinav1296/Shopper-Spectrum",
+  "about": "",
+  "demo": "",
+  "pushed": "2025-08-03"
+ },
+ {
+  "name": "Brain-Tumour-Prediction",
+  "url": "https://github.com/Abhinav1296/Brain-Tumour-Prediction",
+  "about": "",
+  "demo": "https://brain-tumour-prediction.vercel.app",
+  "pushed": "2025-07-23"
+ },
+ {
+  "name": "PhonePe-Transaction-User-Insights",
+  "url": "https://github.com/Abhinav1296/PhonePe-Transaction-User-Insights",
+  "about": "",
+  "demo": "https://phone-pe-transaction-user-insights.vercel.app",
+  "pushed": "2025-07-08"
+ },
+ {
+  "name": "Yes-Bank-Closing-Stock-Prediction",
+  "url": "https://github.com/Abhinav1296/Yes-Bank-Closing-Stock-Prediction",
+  "about": "",
+  "demo": "",
+  "pushed": "2025-06-17"
+ },
+ {
+  "name": "Blood-Donor-Management-System",
+  "url": "https://github.com/Abhinav1296/Blood-Donor-Management-System",
+  "about": "",
+  "demo": "",
+  "pushed": "2025-06-10"
+ },
+ {
+  "name": "File-Secure-Management-System",
+  "url": "https://github.com/Abhinav1296/File-Secure-Management-System",
+  "about": "",
+  "demo": "",
+  "pushed": "2025-04-25"
+ },
+ {
+  "name": "CosmoBot-Meeting-Planner",
+  "url": "https://github.com/Abhinav1296/CosmoBot-Meeting-Planner",
+  "about": "",
+  "demo": "https://cosmo-bot-meeting-planner.vercel.app",
+  "pushed": "2025-04-04"
+ },
+ {
+  "name": "FitLife",
+  "url": "https://github.com/Abhinav1296/FitLife",
+  "about": "",
+  "demo": "",
+  "pushed": "2024-02-29"
+ },
+ {
+  "name": "E-commerce-website-Revamp",
+  "url": "https://github.com/Abhinav1296/E-commerce-website-Revamp",
+  "about": "To get started with Revamp, follow these steps",
+  "demo": "",
+  "pushed": "2023-11-22"
+ }
+]
