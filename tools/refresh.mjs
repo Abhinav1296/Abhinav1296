@@ -25,7 +25,8 @@ async function line(r) {
   }
   return '';
 }
-const list = [];for (const r of all.filter(r => !r.fork && !r.private && !r.archived).sort((a, b) => a.pushed_at < b.pushed_at ? 1 : -1)) list.push({ name: r.name, url: r.html_url, about: await line(r), demo: r.homepage || '', pushed: r.pushed_at.slice(0, 10) });
+// The profile repository itself is left out: its own update would change its date and cause another update, every day.
+const list = [];for (const r of all.filter(r => !r.fork && !r.private && !r.archived && r.name.toLowerCase() !== user.toLowerCase()).sort((a, b) => a.pushed_at < b.pushed_at ? 1 : -1)) list.push({ name: r.name, url: r.html_url, about: await line(r), demo: r.homepage || '', pushed: r.pushed_at.slice(0, 10) });
 write('data/repositories.json', JSON.stringify(list, null, 1) + '\n');say('', `Repositories: ${list.length} own public ones.`);
 const silent = list.filter(r => !r.about && !R.written[r.name] && !hidden.has(r.name)).map(r => r.name).filter(n => !content.projects.some(p => p.url.endsWith('/' + n)));
 if (silent.length) say('', `Not listed on the profile because nothing says what they are: ${silent.join(', ')}. A description on GitHub is enough.`);

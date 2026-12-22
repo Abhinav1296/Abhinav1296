@@ -44,6 +44,8 @@ Finished pictures and films are on the separate branch `media`, which is always 
 
 Needs Node 22 or newer, Chrome and ffmpeg. There is nothing to install with npm.
 
+Get the code without the 250 MB of pictures: `git clone --single-branch https://github.com/Abhinav1296/Abhinav1296`. Pull before you start, because the daily run commits here too.
+
 ```
 npm run media        once: fetch the finished pictures into media/
 npm run preview      build, then open http://localhost:4180/readme  /readme-light  /page/
