@@ -10,7 +10,7 @@ import * as L from './layout.js';
 let data, now = '', order, word, months, clock;
 export const init = d => { data = d; };
 export const forget = () => { now = ''; };
-const STEEL = 6, LAMP = 7, BRONZE = 8, PANEL = 12, EMPTY = 13, DAY = 14, NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const STEEL = 6, LAMP = 7, BRONZE = 8, LIGHT = 9, PANEL = 12, EMPTY = 13, DAY = 14, ROUND = 16, NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 function world(kind) {
   if (now === kind) return; now = kind; setSeed(SEED); grid.NX = 160; grid.NZ = 200;
@@ -32,6 +32,13 @@ function world(kind) {
   for (const [w, name] of months) { const [x0, z0] = L.daySpot(w * 7 + 6, kind), i = NAMES.indexOf(name), half = wide[i] * S / 2 + S * .2, x = x0 + 1 - half, z = z0 - 2; // starts at the left edge of its first week
     put(x, z, w * 7, [0, .6, half, .03, .16, .16 + S, PANEL, i]); for (const s of [-1, 1]) put(x + s * half * .7, z, w * 7, [0, .65, .02, .02, 0, .16 + S, STEEL, .3]); }
   const zs = days.map((_, n) => L.daySpot(n, kind)[1]), front = Math.min(...zs), back = Math.max(...zs), xs = days.map((_, n) => L.daySpot(n, kind)[0]), x0 = Math.min(...xs) - 1, x1 = Math.max(...xs) + 1;
+  // Phones: a roof or a lit floor that shows right above the total looks like an accent on a letter. seen() is where something behind
+  // the word appears on the word. The first rows stay lower than the letters, and lit floors that show at the letters are switched off.
+  const [, , cy, cz] = Y.path?.at(-1) || [], top = word && word.stone + word.h, seen = (y, z) => cy - (cy - y) * (word.z - cz) / (z + .5 - cz);
+  const calm = (boxes, z) => {
+    const high = Math.max(0, ...boxes.map(b => b[5])), room = cy - (cy - top + .25) * (z + .5 - cz) / (word.z - cz), f = z < word.z + Y.letters.calm ? Math.min(1, room / high) : 1;
+    return boxes.map(([x, d, a, c, y0, y1, type, seed]) => [x, d, a, c, y0 * f, y1 * f, type % ROUND == LIGHT && seen(y1 * f, z) < top + 1 ? type - LIGHT : type, seed]);
+  };
   upload((x, z) => {
     if (z >= 150) z -= 200; const q = rnd(), r = rnd(), hx = small(), hz = small(), c = cells[x + ',' + z]; if (c) return c;
     const street = ((x % 5) + 5) % 5 == 0 || ((z % 10) + 10) % 10 == L.YEAR_CROSS, in_ = x >= x0 && x <= x1;
@@ -40,7 +47,8 @@ function world(kind) {
     if (in_ && z <= back + 1) return zs.includes(z) || zs.includes(z + 1) || zs.includes(z - 1) ? null : tower(.25 + .35 * q, hx, hz);
     if (word && in_ && z < word.z) return tower(.3 + .5 * q, hx, hz);
     if (kind == 'strip') return tower(.3 + .6 * q, hx, hz);
-    return tower(in_ ? 1 + 2.2 * q + (r < .25 ? 2 * q : 0) : z < back + 2 ? .5 + 1.4 * q : .9 + 2.4 * q + (r < .3 ? 2 + 2 * q : 0), hx, hz);
+    const far = tower(in_ ? 1 + 2.2 * q + (r < .25 ? 2 * q : 0) : z < back + 2 ? .5 + 1.4 * q : .9 + 2.4 * q + (r < .3 ? 2 + 2 * q : 0), hx, hz);
+    return kind == 'tall' && z > word.z ? calm(far, z) : far;
   });
 }
 
