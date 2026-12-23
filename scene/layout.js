@@ -37,6 +37,13 @@ export const FILM = {
 };
 export const HOP = 54;                  // frames of the flight from one project to the next, before its own loop
 
+// ---- the street of projects -----------------------------------------------
+// All six buildings side by side, `per` in a row, 5 apart. x0 = first building (left in the picture), x = the middle of the row.
+export const STREET = {
+  wide: { per: 3, x0: 8, x: 3, sign: .52, widest: 4.3, number: .42, lift: 0, cam: { y: .85, z: -9, ly: 1.72, hf: .835, x: [5.5, .5], sy: .06, ex: 1.05, vg: .3, dawn: .55, city: .8, mist: .012, glow: .2 } },
+  phone: { per: 2, x0: 3, x: .5, sign: .62, widest: 4.4, number: .50, lift: 0, cam: { y: .85, z: -9, ly: 1.72, hf: .556, x: [.5], sy: .06, ex: 1.05, vg: .3, dawn: .55, city: .8, mist: .012, glow: .2 } },
+};
+
 // ---- the road of companies ------------------------------------------------
 // Company i of n, oldest first. Computer: side by side along a road, time runs left to right. Phone: one behind the other, today at the back.
 export const WORK = { seconds: 12, frames: 288 };
@@ -67,8 +74,11 @@ export const YEAR = {
     [0, 5, 3.3, 13.5, -2, 1.3, 28, .72, 1], [2.4, 4.5, 3.8, 12.5, -2, 1.5, 28, .74, 1], [4.4, 3, 6.5, 6, -.5, 2.6, 28, .74, 1], [5.9, 2, 13, -12, 2, 6.0, 29, .74, .2], [7.6, 2, 17, -21, 2, 8.4, 30, .69, 0], [9, 2, 17, -21, 2, 8.4, 30, .69, 0]] },
   tall: { x: .5, sign: 1.25, mist: .008, letters: { z: 54, y: 3.0, width: 40, max: 7, calm: 9 }, path: [
     [0, 9, 8, 31, 5, 3.4, 48, .42, 0], [1.6, 2, 9, 28, 0, 3.4, 47, .42, 0], [3.0, 7, 10, 8, 3, 3.6, 29, .44, 0], [4.8, -4, 13, 2, -2, 4, 30, .43, 0], [6.4, .5, 22, -18, .5, 9, 36, .35, 0], [7.9, .5, 24, -22, .5, 10, 38, .335, 0], [9, .5, 24, -22, .5, 10, 38, .335, 0]] },
-  strip: { x: 2, sign: 1.0, pos: [2, 34.7, -23], look: [2, 1.6, 27], hf: .57, broom: 34 },
 };
+// the year as one long picture: where today and the front row are, how tall days and month names are, how far the names stand in front.
+// broom + fan: every column of pixels looks from its own place, so that a picture this wide has no stretched ends
+export const STRIP = { right: -35, front: 16, tall: [0, 1.7, 3.1, 4.9, 7.2], word: 1.4, ahead: 3.5, city: 40,
+  cam: { pos: [2, 6, 0], look: [2, 6, 10], shift: [0, -.185], hf: 2.34, broom: 36, fan: [.25, .5], sy: .06, expo: 1.02, dawn: .48, city: .5, mist: .0035, glow: .22 } };
 
 // ---- pictures: size and number of frames ----------------------------------
 // frames/fps is the length. "still" is the frame shown to people who turned animations off.
@@ -79,11 +89,13 @@ export const PICTURES = {
   ...six(k => [`hop${k}`, { scene: `hop${k}`, ...big, frames: HOP, still: 20 }]),
   ...six(k => [`loop${k}`, { scene: `loop${k}`, ...big, frames: 144, still: 0 }]),
   ...six(k => [`dive${k}`, { scene: `dive${k}`, ...move, still: 20 }]),
+  ...Object.fromEntries([0, 1].map(r => [`street${r}`, { scene: `street-wide${r}`, w: 1560, h: 720, spp: 48, fps: 15, frames: 120, still: 0 }])),
+  ...Object.fromEntries([0, 1, 2].map(r => [`street${r}-phone`, { scene: `street-phone${r}`, w: 900, h: 620, spp: 48, fps: 15, frames: 120, still: 0 }])),
   work: { scene: 'work', ...big, h: 600, fps: 24, frames: WORK.frames, still: WORK.frames - 1 },
   'work-phone': { scene: 'work', ...big, w: 800, h: 960, fps: 24, frames: WORK.frames, still: WORK.frames - 1 },
   year: { scene: 'year', ...big, h: 580, spp: 16, frames: YEAR_FILM.frames, still: YEAR_FILM.frames - 1 },
   'year-phone': { scene: 'year', ...big, w: 800, h: 960, spp: 16, frames: YEAR_FILM.frames, still: YEAR_FILM.frames - 1 },
-  'year-strip': { scene: 'year-strip', w: 2880, h: 400, spp: 90, fps: 1, frames: 1, still: 0 },
+  'year-strip': { scene: 'year-strip', w: 3900, h: 630, spp: 64, fps: 1, frames: 1, still: 0 },
   tools: { scene: 'tools', ...big, h: 700, frames: 144, still: 0 },
   'tools-phone': { scene: 'tools', ...big, w: 800, h: 960, frames: 144, still: 0 },
 };

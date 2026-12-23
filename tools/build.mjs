@@ -11,13 +11,16 @@ function picture(n, alt) {
   const phone = PICTURES[n + '-phone'];
   return '<picture>' + (phone ? src(`${n}-phone.jpg`, '', `${STILL} and ${SMALL}`) : '') + src(`${n}.jpg`, '', STILL) + (phone ? src(`${n}-phone.avif`, 'avif', SMALL) : '') + src(`${n}.avif`, 'avif') + (phone ? src(`${n}-phone.webp`, 'webp', SMALL) : '') + `<img src="${MEDIA}${n}.webp" width="100%" alt="${esc(alt)}"></picture>`;
 }
-// the bar and the small triangle that GitHub draws before it share one line, so the bar is a little narrower than the page
-const bar = (k, alt) => `<picture><source media="${SMALL}" width="93%" srcset="${MEDIA}bar${k}-phone.webp"><img src="${MEDIA}bar${k}.webp" width="97%" align="middle" alt="${esc(alt)}"></picture>`;
+// One building of the street. Three of them side by side make a row, on a phone two; nothing may stand between them, not even a space, or a gap shows.
+const slice = (k, alt) => { const one = (e, type, w) => { const t = type ? ` type="image/${type}"` : '', still = type ? '' : `${STILL}`, m = (a, b) => [a, b].filter(Boolean).join(' and ');
+  return `<source${t} media="${m(still, SMALL)}" width="50%" srcset="${MEDIA}tower${k}-phone.${e}">` + (e === 'webp' ? '' : `<source${t}${still ? ` media="${still}"` : ''} srcset="${MEDIA}tower${k}.${e}">`) };
+  return `<picture>${one('jpg')}${one('avif', 'avif')}${one('webp', 'webp')}<img src="${MEDIA}tower${k}.webp" width="33.33%" align="top" alt="${esc(alt)}"></picture>` };
 const SHOWS = { face: 'a building showing a face being scanned', brain: 'a building showing a brain scan with the tumour glowing', ecg: 'a building showing a running heartbeat', sound: 'towers moving like sound bars', flowchart: 'a building showing a flowchart drawing itself', page: 'a building showing a document being read' };
 const total = year.total.toLocaleString('en-US'), and = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + (/^and /.test(a.at(-1)) ? ' ' : ' and ') + a.at(-1), featured = C.projects.map(p => p.url.split('/').pop().toLowerCase());
 const spot = p => 'fly-' + p.name.toLowerCase().replace(/[^a-z0-9]+/g, '-'), fly = (label, p) => `<a href="#user-content-${spot(p)}">${label}: ${esc(p.name)}</a>`, six = C.projects.length;
+const street = C.projects.map((p, k) => `<a href="#user-content-${spot(p)}">${slice(k, `${[p.name, p.number].filter(Boolean).join(', ')}: ${SHOWS[p.building] || 'its building in the city'}`)}</a>`).join('');
 const projects = C.projects.map((p, k) => `<details name="city">
-<summary>${bar(k, [p.name, p.number].filter(Boolean).join(', '))}</summary>
+<summary>${esc(p.name)}</summary>
 <div id="${spot(p)}"></div>
 
 <a href="${p.url}">${picture('fly' + k, `${p.name}: ${SHOWS[p.building] || 'its building in the city'}`)}</a>
@@ -33,13 +36,22 @@ const work = C.work.map(w => `**${w.company}**, ${w.role}, ${w.when}<br>\n${w.te
 const [y0, m0, d0] = year.days[0][0].split('-').map(Number), firstMonth = new Date(Date.UTC(y0, m0 - 1 + (d0 > 7 ? 1 : 0), 1)).toLocaleString('en-US', { month: 'long', timeZone: 'UTC' });
 // A strip wider than the page. In a table written from right to left GitHub lets the reader scroll it, and it starts at its right end, today.
 // The line of invisible wide spaces keeps the table that wide; the picture alone would be shrunk to the page.
-const S = PICTURES['year-strip'], H = 300, W = Math.round(S.w * H / S.h), strip = `<table dir="rtl"><tr><td nowrap><picture><img src="${MEDIA}year-strip.webp" width="${W}" height="${H}" alt="The same year as one long strip, month by month"></picture><br>Scroll left to go back to ${firstMonth}${'&emsp;'.repeat(Math.ceil(W / 13.6) - 14)}</td></tr></table>`;
+// The line of words and wide spaces (14 pixels each on the profile page, where the text is smaller than on the page of the repository) under the picture has to be as long as the picture: shorter and the picture is squeezed, longer and there is a hole beside January.
+const S = PICTURES['year-strip'], H = 420, W = Math.round(S.w * H / S.h), back = `Scroll left to go back to ${firstMonth}`, strip = `<table dir="rtl"><tr><td nowrap><picture><img src="${MEDIA}year-strip.webp" width="${W}" height="${H}" alt="The same year as one long strip, month by month"></picture><br>${back}${'&emsp;'.repeat(Math.ceil((W - back.length * 5.9) / 14))}</td></tr></table>`;
 
 write('README.md', `<!-- Written by tools/build.mjs from content.json. Change content.json, not this file: the daily run writes it again. See AGENTS.md. -->
 
 <a href="${PAGE}">${picture('opening', `${C.name}, ${C.role}. A city rises from the ground, then the name, then six towers, one for each project.`)}</a>
 
+<p>${street}</p>
+
+<details>
+<summary>Click a building to fly to it, or choose one here</summary>
+<br>
+
 ${projects}
+
+</details>
 
 ${C.about} ${C.facts.join(' ')}
 

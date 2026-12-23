@@ -1,5 +1,5 @@
 // Where buildings and days are in the pictures, computed with the same camera that draws them.
-// Used for the pointer areas of the web page and for the project bars of the README.
+// Used for the pointer areas of the web page.
 import * as L from '../../scene/layout.js';
 const r1 = v => Math.round(v * 10) / 10, ratio = n => L.PICTURES[n].w / L.PICTURES[n].h;
 

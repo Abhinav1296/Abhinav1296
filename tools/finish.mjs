@@ -2,8 +2,7 @@
 //   node tools/finish.mjs year year-phone year-strip      (--readme: leave the films of the web page alone)
 // Result in media/, and media/drawn.json remembers what was drawn. Which files a picture gives: outputs() in lib/data.mjs
 import fs from 'node:fs'; import { spawn } from 'node:child_process';
-import { file, write, read, mark, stamp, outputs, content, PICTURES } from './lib/data.mjs'; import { inLoop } from './lib/geo.mjs';
-import { serve } from './lib/server.mjs'; import { openPage } from './lib/chrome.mjs'; import { drawBar } from './lib/bars.mjs';
+import { file, write, read, mark, stamp, outputs, towers, PICTURES } from './lib/data.mjs';
 
 const args = process.argv.slice(2), readmeOnly = args.includes('--readme'), names = args.filter(a => a !== '--readme'); for (const n of names) if (!PICTURES[n]) throw Error('no picture called ' + n);
 const LIMIT = 9.4e6;   // GitHub does not show pictures over 10 MB
@@ -17,16 +16,20 @@ function drawn(n) {   // all frames there, and from the present content and code
   const s = file(`build/frames/${n}/stamp.txt`); if (fs.existsSync(s) && !fs.readFileSync(s, 'utf8').startsWith(stamp(n))) throw Error(`${n}: these frames are from before the last change, draw them again: node tools/render.mjs ${n}`);
 }
 
+// one building out of a row. The foot of the row gets dark, because the sky of the next row follows directly below it
+const slice = (p, k, of) => `crop=iw/${of}:ih:iw/${of}*${k}:0,format=gbrp[cut];color=black:s=${p.w / of}x${p.h}:r=${p.fps},format=rgba,geq=r=0:g=0:b=0:a='230*pow(max(0,(Y/H-.78)/.22),1.4)',trim=end_frame=1,loop=-1:1[foot];[cut][foot]overlay=format=gbrp:shortest=1`;
+
 // A moving picture for the README from one or more runs of frames. It plays once and stays on its last frame, unless it is a loop.
-async function moving(out, runs, { still, loop = false, crf = 46 }) {
+// cut: only the part [k, of] of the width, for a row of buildings where each one is a link of its own.
+async function moving(out, runs, { still, loop = false, crf = 46, cut }) {
   const p = PICTURES[runs[0]], phone = p.w < p.h, total = runs.reduce((a, n) => a + PICTURES[n].frames, 0), times = loop ? '0' : '1', to = e => media(`readme/${out}.${e}`);
-  const input = runs.flatMap(n => ['-framerate', String(p.fps), '-i', frame(n, '%03d')]), join = runs.length > 1 ? runs.map((_, i) => `[${i}]`).join('') + `concat=n=${runs.length}:v=1:a=0,` : '';
-  const avif = q => ffmpeg([...input, '-filter_complex', `${join}hqdn3d=2:1.6:4:4,format=yuv420p10le`, '-c:v', 'libsvtav1', '-preset', '6', '-crf', String(q), '-svtav1-params', 'tune=0', ...SRGB, '-loop', times, to('avif')]);
+  const input = runs.flatMap(n => ['-framerate', String(p.fps), '-i', frame(n, '%03d')]), join = runs.length > 1 ? runs.map((_, i) => `[${i}]`).join('') + `concat=n=${runs.length}:v=1:a=0,` : '', crop = cut ? slice(p, ...cut) : 'null';
+  const avif = q => ffmpeg([...input, '-filter_complex', `${join}${crop},hqdn3d=2:1.6:4:4,format=yuv420p10le`, '-c:v', 'libsvtav1', '-preset', '6', '-crf', String(q), '-svtav1-params', 'tune=0', ...SRGB, '-loop', times, to('avif')]);
   // for browsers without AVIF: every second frame, counted so that the last one is kept
-  const webp = (q, w) => ffmpeg([...input, '-filter_complex', `${join}hqdn3d=2:2:4:4,select='eq(mod(n,2),${(total - 1) % 2})',setpts=N/(${p.fps / 2}*TB),scale=${w}:-2:flags=lanczos`, '-r', String(p.fps / 2), '-c:v', 'libwebp_anim', '-quality', String(q), '-compression_level', '4', '-loop', times, to('webp')]);
+  const webp = (q, w) => ffmpeg([...input, '-filter_complex', `${join}${crop},hqdn3d=2:2:4:4,select='eq(mod(n,2),${(total - 1) % 2})',setpts=N/(${p.fps / 2}*TB),scale=${w}:-2:flags=lanczos`, '-r', String(p.fps / 2), '-c:v', 'libwebp_anim', '-quality', String(q), '-compression_level', '4', '-loop', times, to('webp')]);
   if (phone) crf += 2; await avif(crf); while (size(`readme/${out}.avif`) > LIMIT && crf < 60) await avif(crf += 4);
-  let q = 52, w = phone ? 600 : 1000; await webp(q, w); while (size(`readme/${out}.webp`) > LIMIT && w > 500) await webp(q -= 4, w -= 100);
-  await ffmpeg(['-i', frame(...still), '-frames:v', '1', '-q:v', '3', to('jpg')]);
+  let q = 52, w = cut ? 440 : phone ? 600 : 1000; await webp(q, w); while (size(`readme/${out}.webp`) > LIMIT && w > 500) await webp(q -= 4, w -= 100);
+  await ffmpeg(['-i', frame(...still), '-filter_complex', crop, '-frames:v', '1', '-q:v', '3', to('jpg')]);
 }
 // Films of the web page. A dive is also stored backwards, for flying out again.
 async function film(n) {
@@ -36,18 +39,14 @@ async function film(n) {
     await Promise.all([ffmpeg([...input, '-vf', vf('yuv420p'), '-c:v', 'libx264', '-preset', 'medium', '-crf', q[0], ...gop, ...BT709, to('h264')]), ffmpeg([...input, '-vf', vf('yuv420p10le'), '-c:v', 'libsvtav1', '-preset', '6', '-crf', q[1], '-svtav1-params', 'tune=0', ...gop, ...BT709, to('av1')])]);
   }
 }
-async function bars(k) {
-  const { server, url } = await serve(), page = await openPage(url + '/content.json', { software: true }), p = content.projects[k];
-  try { for (const phone of [false, true]) { const d = await page.run(`(${drawBar})(${JSON.stringify({ src: `/build/frames/loop${k}/000.png`, name: p.name, number: p.number, phone, at: inLoop(k, p.building) })})`); fs.writeFileSync(media(`readme/bar${k}${phone ? '-phone' : ''}.webp`), Buffer.from(d.split(',')[1], 'base64')) } } finally { await page.close(); server.close() }
-}
-
 async function finish(n) {
   const p = PICTURES[n], [, kind, k] = /^(hop|loop|dive)(\d)$/.exec(n) || [], files = outputs(n), inReadme = files.some(f => f.startsWith('readme/')), onSite = files.some(f => f.startsWith('site/video/')) && !readmeOnly;
   drawn(n); if (kind === 'loop') drawn('hop' + k);
   for (const d of ['readme', 'site/video', 'site/assets']) fs.mkdirSync(media(d), { recursive: true });
   if (n === 'year-strip') { await ffmpeg(['-i', frame(n, 0), '-vf', 'hqdn3d=1.5:1.5:0:0', '-c:v', 'libwebp', '-quality', '88', '-compression_level', '6', media('readme/year-strip.webp')]); fs.copyFileSync(media('readme/year-strip.webp'), media('site/assets/year-strip.webp')) }
   else {
-    if (kind === 'loop') { await bars(+k); await moving('fly' + k, ['hop' + k, n], { still: [n, p.still] }) }
+    if (kind === 'loop') await moving('fly' + k, ['hop' + k, n], { still: [n, p.still] });
+    else if (/^street/.test(n)) { const row = towers(n); await Promise.all(row.map((out, i) => moving(out, [n], { still: [n, p.still], loop: true, crf: 34, cut: [i, row.length] }))) }
     else if (inReadme) await moving(n, [n], { still: [n, p.still], loop: /^tools/.test(n), crf: /^(opening|year)/.test(n) ? 43 : 45 });
     if (onSite) await film(n);
     if (files.includes(`site/assets/${n}.jpg`)) await ffmpeg(['-i', frame(n, p.still), '-frames:v', '1', '-q:v', '3', media(`site/assets/${n}.jpg`)]);

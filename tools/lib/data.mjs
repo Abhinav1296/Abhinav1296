@@ -16,13 +16,16 @@ export const mark = n => createHash('sha1').update(JSON.stringify([inside(n), PI
 const code = fs.readdirSync(file('scene')).filter(f => /\.(js|frag|html)$/.test(f)).sort().map(f => fs.readFileSync(file('scene', f), 'utf8').replace(/\r/g, '')).join('\0');
 export const stamp = n => createHash('sha1').update(code + mark(n)).digest('hex').slice(0, 12);
 export const outOfDate = () => { const drawn = read('media/drawn.json', {}); return Object.keys(PICTURES).filter(n => drawn[n] !== mark(n)) };
+// A row of the street is cut into one picture for each building: three in a row, on a phone two.
+export const towers = n => { const phone = n.endsWith('-phone'), per = phone ? 2 : 3, row = +/\d/.exec(n)[0]; return Array.from({ length: per }, (_, i) => `tower${row * per + i}${phone ? '-phone' : ''}`) };
 // which files in media/ come from a picture. The way to a building (hop) and the round about it (loop) are one film in the README: fly.
 const readme = n => ['avif', 'webp', 'jpg'].map(e => `readme/${n}.${e}`), film = n => ['h264', 'av1'].map(e => `site/video/${n}.${e}.mp4`), still = n => `site/assets/${n}.jpg`;
 export function outputs(n) {
   const [, kind, k] = /^(hop|loop|dive)(\d)$/.exec(n) || [];
   if (kind === 'hop') return [];
-  if (kind === 'loop') return [...readme('fly' + k), `readme/bar${k}.webp`, `readme/bar${k}-phone.webp`, ...film(n), still(n)];
+  if (kind === 'loop') return [...readme('fly' + k), ...film(n), still(n)];
   if (kind === 'dive') return [...film(n), ...film('rise' + k)];
+  if (/^street/.test(n)) return towers(n).flatMap(readme);
   if (n === 'year-strip') return ['readme/year-strip.webp', 'site/assets/year-strip.webp'];
   return /^(work|tools)/.test(n) ? readme(n) : [...readme(n), ...film(n), still(n)];
 }

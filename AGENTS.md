@@ -1,6 +1,6 @@
 # Guide for whoever changes this next
 
-This repository is a GitHub profile. The README opens with a film, once, 18 seconds: a city rises out of the dark, then the name in gold, then the camera flies over six towers, one for each project, and stops. Below it six slim bars, one per project; a click plays the drone shot of that building. Then a road that passes every job, the contribution year as towers that rise day by day, and a strip of the same year to scroll back. A small web page (GitHub Pages) shows the same city, and there the buildings react to the pointer. All of it is made from one text file, `content.json`, and from data fetched from GitHub.
+This repository is a GitHub profile. The README opens with a film, once, 18 seconds: a city rises out of the dark, then the name in gold, then the camera flies over six towers, one for each project, and stops. Below it the project street: the six buildings close up, side by side, their screens running, mirrored in wet ground. A click on a building plays the drone shot of it. Then a road that passes every job, the contribution year as towers that rise day by day, and a long skyline of the same year to scroll back, month by month. A small web page (GitHub Pages) shows the same city, and there the buildings react to the pointer. All of it is made from one text file, `content.json`, and from data fetched from GitHub.
 
 The owner is not going to read code. Do the work, check it, show a picture of the result, and explain it in plain words.
 
@@ -15,7 +15,7 @@ The owner is not going to read code. Do the work, check it, show a picture of th
 | Hide, rename or describe a repository in the table | `repositories` in `content.json` (`hide`, `written`, `show` = how many) | `npm run build` |
 | Order or headings of the README | `tools/build.mjs` | `npm run build` |
 | The web page: layout, colours, pointer behaviour | `site/index.html`, `site/city.js` | `npm run preview` |
-| Camera, positions, picture sizes, length of loops | `scene/layout.js` | redraw what changed, by name |
+| Camera, positions, picture sizes, length of loops, height of a day | `scene/layout.js` | redraw what changed, by name |
 | What a building looks like, its screen | `scene/buildings.js`, `scene/screens.js` | redraw what changed, by name |
 | Light, materials, sky, colour grade | `scene/city.frag`, `scene/finish.frag` | redraw all |
 
@@ -67,11 +67,13 @@ Pictures, all listed in `PICTURES` in `scene/layout.js`:
 | :-- | :-- | :-- | :-- |
 | `opening` | city, name, drone shot, final view | film, plays once | film, plays once |
 | `hop0` to `hop5` | flight from the previous project's building | first part of `fly0` to `fly5` | |
-| `loop0` to `loop5` | round one building, endless | second part of `fly`, and the bars | film, loops |
+| `loop0` to `loop5` | round one building, endless | second part of `fly0` to `fly5` | film, loops |
+| `street0`, `street1` | the project street, three buildings in a row | cut into `tower0` to `tower5`, loops | |
+| `street0-phone` to `street2-phone` | the same, two in a row | `tower0-phone` to `tower5-phone` | |
 | `dive0` to `dive5` | from the final view to one building | | film, also backwards as `rise` |
 | `work` | the road past every job | film, plays once | |
 | `year` | the days rise | film, plays once | film, plays once |
-| `year-strip` | the whole year in one long still | picture to scroll | picture to scroll |
+| `year-strip` | the whole year as one skyline, a long still | picture to scroll | picture to scroll |
 | `tools` | towers with the tool names | film, loops | |
 
 `opening`, `work`, `year` and `tools` also exist with `-phone`. `outputs()` in `tools/lib/data.mjs` says which files each gives.
@@ -80,15 +82,17 @@ Pictures, all listed in `PICTURES` in `scene/layout.js`:
 
 `content.json` + `data/` → `scene/` (a path tracer in WebGL2, one page in headless Chrome) → `tools/render.mjs` frames → `tools/finish.mjs` AVIF, WebP, JPG, MP4 → `tools/build.mjs` README and page.
 
-- `loop` and `tools` must look the same at `t` = 0 and 1, or the loop jumps. Everything else plays once and ends on its best picture, because that one stays.
+- `loop`, `street` and `tools` must look the same at `t` = 0 and 1, or the loop jumps. Everything else plays once and ends on its best picture, because that one stays.
 - On Windows the drawing goes through Vulkan: with Direct3D 11 the page stayed white. `--software` draws without a graphics card (that is what GitHub does).
+- `scene/street.js` is the project street, `scene/strip.js` the long year. Both use `wet` (mirror ground), the strip also `broom` and `fan` (see `STRIP` in `scene/layout.js`). Up to 14 solid gold words fit in one picture (`setWords`).
 - A frame knows from which code and content it was drawn (`stamp.txt`). After any change in `scene/` the old frames count as out of date and are deleted by the next `render.mjs`. So finish a picture before changing code for another one.
-- `tools/lib/geo.mjs` computes with the same camera where buildings are on screen. So pointer areas and project bars follow by themselves when a camera moves.
+- `tools/lib/geo.mjs` computes with the same camera where buildings are on screen. So pointer areas follow by themselves when a camera moves.
 - GitHub removes `style`, `class`, scripts, hover and image maps from a README. What works, tested with GitHub's own renderer:
-  - `<details name="city">`: opening one project closes the others. The film inside starts at that moment, from the beginning.
+  - `<details name="city">`: opening one project closes the others. The film inside starts at that moment, from the beginning. All six sit in one more folded `<details>` below the street.
+  - The street is one picture cut into links: six `<a><picture>` with nothing between them, not even a space, `align="top"` and a width of a third (half on a phone). The cuts must fall into the gaps between the buildings, so look at them after moving the camera of the street. A building links to its film, and the browser opens both folds.
   - "Previous" and "Next" are plain links to a place inside another closed `<details>`; the browser opens it. GitHub puts `user-content-` before every id, so the link is `#user-content-fly-swara` for `id="fly-swara"`. The id sits on an empty `<div>` in front of the film: on an inline `<a>` the page would stop below the film.
   - AVIF and WebP with a loop count of 1 play once and stay on the last frame.
-  - The strip that scrolls is a table with `dir="rtl"`: it starts at its right end, today. The line of invisible wide spaces under the picture forces the width; without it GitHub shrinks the picture.
+  - The strip that scrolls is a table with `dir="rtl"`: it starts at its right end, today. The line of words and invisible wide spaces under the picture is as long as the picture; shorter and GitHub squeezes the picture, longer and there is a hole beside January. It is measured for the profile page, where GitHub sets the text at 14 pixels; the page of the repository uses 16, so there the hole is normal.
   - A picture alone in a `<details>` gets a link from GitHub, so always put it in an `<a>`.
 - Pictures must stay under 10 MB. `finish.mjs` takes care of it, `check.mjs` checks all.
 - People who turned animations off get still pictures. Keep that.

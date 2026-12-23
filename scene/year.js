@@ -1,6 +1,5 @@
 // The last twelve months: one tower per day, taller on busier days. Empty days are a dark tile in the ground.
 // year:       a film. The days rise month by month, then the total comes out of the ground behind them. Phones get the year in two rows.
-// year-strip: a very wide still picture. In the README the reader scrolls it back from today to a year ago.
 // Days come from data/contributions.json. Nothing here invents a number.
 import { rnd, setSeed, setSigns, setWords, upload, frame, grid } from './engine.js';
 import { small, tower } from './buildings.js';
@@ -46,7 +45,6 @@ function world(kind) {
     if (z < front || street) return null;
     if (in_ && z <= back + 1) return zs.includes(z) || zs.includes(z + 1) || zs.includes(z - 1) ? null : tower(.25 + .35 * q, hx, hz);
     if (word && in_ && z < word.z) return tower(.3 + .5 * q, hx, hz);
-    if (kind == 'strip') return tower(.3 + .6 * q, hx, hz);
     const far = tower(in_ ? 1 + 2.2 * q + (r < .25 ? 2 * q : 0) : z < back + 2 ? .5 + 1.4 * q : .9 + 2.4 * q + (r < .3 ? 2 + 2 * q : 0), hx, hz);
     return kind == 'tall' && z > word.z ? calm(far, z) : far;
   });
@@ -69,8 +67,4 @@ function year(t, spp, tall) {
     glow: .3 + .5 * burst, rise, dust, words: [{...word, y, on: 1}], sec: s - F.seconds, drive: s - F.seconds, T: s / 8, fade: clamp(s / .3 + .15)}, end ? spp * 6 : spp);
 }
 
-export const scenes = {
-  year,
-  'year-strip'(t, spp) { world('strip'); const Y = L.YEAR.strip;
-    return frame({pos: Y.pos, look: Y.look, hf: Y.hf, broom: Y.broom, sun: [.10, .05, 1], expo: 1.05, vig: 0, dawn: .42, city: .7, mist: .002, cross: L.YEAR_CROSS, plaza: [-80, 80, -90, L.YEAR_FRONT - 1], glow: .22, sec: 0, drive: 0, T: 0}, spp); },
-};
+export const scenes = { year };

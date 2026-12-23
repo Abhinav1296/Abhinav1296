@@ -69,19 +69,19 @@ export function size(w, h) {
 // rise         see lift()                                 words    solid letters: {i, x, z, y, h, d, on}
 // dust         clouds: {x, z, r, h, n, w}                 wash     [light in the cracks, street lamps]
 // glow, mist, dawn, city   light burst behind, haze, brightness of the sky and of the windows      expo, vig, fade   picture brightness, dark corners, fade in
-// plaza [x0,x1,z0,z1]  open square, cross = row of the cross streets, ape + foc = lens blur, broom = flat view (half width)
+// plaza [x0,x1,z0,z1]  open square, cross = row of the cross streets, ape + foc = lens blur, broom = flat view (half width), fan [how far its rays spread, where they are straight], wet = mirror on the square
 // fx(ctx, place)  draws sparks on top; place([x,y,z]) gives [pixel x, pixel y, distance]
 export async function frame(v, spp) {
   const f = V.n(V.sub(v.look, v.pos)), r = V.n(V.x(f, [0, 1, 0])), u = V.x(r, f), hf = v.hf ?? .45, sh = v.shift || [0, 0];
   for (const q of fb) { gl.bindFramebuffer(gl.FRAMEBUFFER, q.f); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); }
   gl.useProgram(A.p); f1(A, 'HM', lift(v.rise)); const T = v.T || 0;
   bind(A, 'cells', tc, 1); bind(A, 'tops', tt, 2); bind(A, 'art', artTex(T), 4); bind(A, 'sgn', signTex, 5); bind(A, 'wsd', wordTex, 6);
-  f1(A, 'SR', signRows); f1(A, 'T', T); f1(A, 'SEC', v.sec || 0); f1(A, 'DRIVE', v.drive || 0); f1(A, 'BROOM', v.broom || 0); f1(A, 'GLOW', v.glow || 0); f1(A, 'CITY', v.city ?? 1); f1(A, 'MIST', v.mist ?? .024); f1(A, 'DAWN', v.dawn ?? 1); f1(A, 'ape', v.ape || 0); f1(A, 'foc', v.foc || 10);
+  f1(A, 'SR', signRows); f1(A, 'T', T); f1(A, 'SEC', v.sec || 0); f1(A, 'DRIVE', v.drive || 0); f1(A, 'BROOM', v.broom || 0); f1(A, 'WET', v.wet || 0); gl.uniform2f(A.u('FAN'), ...(v.fan || [0, 0])); f1(A, 'GLOW', v.glow || 0); f1(A, 'CITY', v.city ?? 1); f1(A, 'MIST', v.mist ?? .024); f1(A, 'DAWN', v.dawn ?? 1); f1(A, 'ape', v.ape || 0); f1(A, 'foc', v.foc || 10);
   gl.uniform2f(A.u('wash'), ...(v.wash || [0, 1])); gl.uniform4f(A.u('plaza'), ...(v.plaza || [0, 0, 0, 0])); i1(A, 'CROSS', v.cross ?? -1);
   gl.uniform2f(A.u('res'), W, H); gl.uniform2f(A.u('fov'), hf, hf * H / W); gl.uniform2f(A.u('shift'), ...sh); gl.uniform3f(A.u('sun'), ...V.n(v.sun));
   gl.uniform3f(A.u('cp'), ...v.pos); gl.uniform3f(A.u('cr'), ...r); gl.uniform3f(A.u('cu'), ...u); gl.uniform3f(A.u('cf'), ...f);
   i1(A, 'NX', grid.NX); i1(A, 'NZ', grid.NZ); i1(A, 'BX', BX);
-  const ws = (v.words || []).slice(0, 3), ds = (v.dust || []).filter(d => d.n > .002).slice(0, 9); i1(A, 'NW', ws.length); i1(A, 'NU', ds.length);
+  const ws = (v.words || []).slice(0, 14), ds = (v.dust || []).filter(d => d.n > .002).slice(0, 9); i1(A, 'NW', ws.length); i1(A, 'NU', ds.length);
   ws.forEach((w, k) => { const q = words[w.i]; gl.uniform4f(A.u(`wa[${k}]`), w.x, w.z, q.wide * w.h / 2, w.d); gl.uniform4f(A.u(`wb[${k}]`), w.y || 0, w.h, q.v0, q.v1); f1(A, `wl[${k}]`, w.on ?? 1); });
   ds.forEach((d, k) => { gl.uniform4f(A.u(`da[${k}]`), d.x, d.z, d.r, d.h); gl.uniform4f(A.u(`db[${k}]`), d.n, d.w || 0, 0, 0); });
   let k = 0;
@@ -125,12 +125,14 @@ function edt(g, w, h) { // distance to the nearest zero, exact (Felzenszwalb)
     k = 0; for (let q = 0; q < len; q++) { while (z[k + 1] < q) k++; d[q] = (q - v[k]) ** 2 + f[v[k]]; } for (let q = 0; q < len; q++) g[at + q * step] = d[q]; };
   for (let x = 0; x < w; x++) run(h, x, w); for (let y = 0; y < h; y++) run(w, y * w, 1); return g;
 }
+const J = {w: .56}; // the J of the font hangs below the ground, so it is drawn here
 export function setWords(list) {
   const h = 512, k = document.createElement('canvas'), x = k.getContext('2d', {willReadFrequently: true}), parts = []; words = []; let widest = 0;
-  for (const {text, weight = 700, space = 0} of list) { const px = h * .96 / .70; x.font = `${weight} ${px}px Jost2`; x.letterSpacing = `${space * h}px`; parts.push({text, font: x.font, space, px, w: Math.ceil(x.measureText(text).width - space * h + h * .06)}); widest = Math.max(widest, parts.at(-1).w); }
+  for (const {text, weight = 700, space = 0} of list) { const px = h * .96 / .70; x.font = `${weight} ${px}px Jost2`; x.letterSpacing = `${space * h}px`; parts.push({text, font: x.font, space, px, hook: text[0] === 'J', w: Math.ceil(x.measureText(text[0] === 'J' ? text.slice(1) : text).width - space * h + h * .06 + (text[0] === 'J' ? h * J.w : 0))}); widest = Math.max(widest, parts.at(-1).w); }
   const S = 4, tw = Math.ceil(widest / S), th = h / S, all = new Float32Array(tw * th * parts.length);
   parts.forEach((p, i) => { // every word fills its row; distances are measured in word heights
-    k.width = p.w; k.height = h; x.fillStyle = '#000'; x.fillRect(0, 0, p.w, h); x.fillStyle = '#fff'; x.font = p.font; x.letterSpacing = `${p.space * h}px`; x.fillText(p.text, h * .03, h);
+    k.width = p.w; k.height = h; x.fillStyle = '#000'; x.fillRect(0, 0, p.w, h); x.fillStyle = '#fff'; x.font = p.font; x.letterSpacing = `${p.space * h}px`; if (p.hook) { const s = .205 * h, r = .24 * h, X = (.03 + J.w - .10) * h - s / 2 - r, Y = h - r - s / 2; x.strokeStyle = '#fff'; x.lineWidth = s; x.beginPath(); x.moveTo(X + r, .04 * h); x.lineTo(X + r, Y); x.arc(X, Y, r, 0, Math.PI * .64); x.stroke(); }
+    x.fillText(p.hook ? p.text.slice(1) : p.text, h * (.03 + (p.hook ? J.w : 0)), h);
     const a = x.getImageData(0, 0, p.w, h).data, o = new Float64Array(p.w * h), n = new Float64Array(p.w * h); for (let j = 0; j < o.length; j++) { const on = a[j * 4] > 127; o[j] = on ? 0 : 1e20; n[j] = on ? 1e20 : 0; }
     edt(o, p.w, h); edt(n, p.w, h);
     const at = (X, Y) => { X = Math.min(p.w - 1, Math.max(0, X)); Y = Math.min(h - 1, Math.max(0, Y)); const x0 = Math.floor(X), y0 = Math.floor(Y), x1 = Math.min(p.w - 1, x0 + 1), y1 = Math.min(h - 1, y0 + 1), g = (a, b) => { const j = b * p.w + a; return Math.sqrt(o[j]) - Math.sqrt(n[j]); }, u = X - x0, v = Y - y0; return (g(x0, y0) * (1 - u) + g(x1, y0) * u) * (1 - v) + (g(x0, y1) * (1 - u) + g(x1, y1) * u) * v; };

@@ -86,7 +86,7 @@ export function landmark(m, newScreen) {
   const screen = (draw, cx, cz, hx, hz, a, b) => add(cx, cz, hx, hz, a, b, 4, newScreen(draw, Math.max(1, Math.floor(2 * hx / WINDOW + .5)), Math.max(1, Math.floor((b - a) / WINDOW + .5))));
   const base = m.base ?? .9, top = m.top ?? PROJECT_TOP[m.style] ?? 3; add(0, .1, 1.5, .72, 0, .15, SHOPS);
   const o = {z: -.42, poles: [-3, -2, -1, 0, 1, 2, 3], from: top, ...style({box: add, screen, base, top})}, n = Math.max(...o.poles), S = m.sign ?? SIGN, w = m.width * S / 2;
-  add(0, o.z, w, .02, top + .10, top + .10 + S, WORD, m.word); add(0, o.z + .045, w + .14, .012, top + .02, top + .18 + S, STEEL); add(0, o.z + .03, w + .14, .014, top + .02, top + .045, BRONZE); for (const k of o.poles) add(k * w / (n + .4), o.z + .04, .012, .012, o.from, top + .3, STEEL);
+  if (m.plate != null) { add(0, o.z, w, .012, top + .10, top + .10 + S, PANEL, m.word); add(0, o.z + .035, w + .16, .02, top + .02, top + .16 + S, PANEL, m.plate); } else { add(0, o.z, w, .02, top + .10, top + .10 + S, WORD, m.word); add(0, o.z + .045, w + .14, .012, top + .02, top + .18 + S, STEEL); } add(0, o.z + .03, w + .14, .014, top + .02, top + .045, BRONZE); for (const k of o.poles) add(k * w / (n + .4), o.z + .04, .012, .012, o.from, top + .3, STEEL);
   if (m.number != null) { const h = m.numberHeight ?? .40, y = m.numberY ?? (m.style == 'sound' ? .13 : .30), z = m.style == 'sound' ? -.64 : m.style == 'page' ? -.86 : -.76; add(0, z, m.numberWidth * h / 2 + .06, .02, y, y + h, PANEL, m.number); }
   return boxes;
 }

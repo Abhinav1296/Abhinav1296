@@ -3,10 +3,10 @@
 <body style="margin:0;background:#000"><canvas id="c"></canvas>
 <script type="module">
 import { size } from './engine.js';
-import * as projects from './projects.js';import * as places from './work-tools.js';import * as year from './year.js';
+import * as projects from './projects.js';import * as street from './street.js';import * as places from './work-tools.js';import * as year from './year.js';import * as strip from './strip.js';
 const get=async f=>(await fetch(f)).json();const content=await get('/content.json');
-projects.init(content);places.init(content);year.init(await get('/data/contributions.json'));
-const all=[projects,places,year];let last;
+projects.init(content);street.init(content);places.init(content);const days=await get('/data/contributions.json');year.init(days);strip.init(days);
+const all=[projects,street,places,year,strip];let last;
 // draw scene "name" at w x h, moment t (0 to 1), spp light samples per pixel; answers with a PNG as a data address
 window.shot=(name,w,h,t,spp)=>{const m=all.find(m=>name in m.scenes);if(!m)throw Error('no scene called '+name);if(last&&last!==m)all.forEach(a=>a.forget());last=m;size(w,h);return m.scenes[name](t,spp,h>w)};
 window.ready=1;
