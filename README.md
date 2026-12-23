@@ -103,7 +103,7 @@ Computer Vision, First Principles, Coursera
 
 </details>
 <details>
-<summary><b>14 more repositories</b></summary>
+<summary><b>17 more repositories</b></summary>
 <br>
 
 | Repository | What it does |
@@ -118,8 +118,11 @@ Computer Vision, First Principles, Coursera
 | [Comment Toxicity](https://github.com/Abhinav1296/Comment-Toxicity) | Flags toxic comments, DistilBERT |
 | [Food Waste Management](https://github.com/Abhinav1296/Food-Waste-Management) | Tracks surplus food and claims |
 | [Fish Classification](https://github.com/Abhinav1296/Multiclass-Fish-Classification) | Sorts fish photos, 11 categories |
+| [Shopper Spectrum](https://github.com/Abhinav1296/Shopper-Spectrum) | Groups shoppers, suggests products |
 | [PhonePe Insights](https://github.com/Abhinav1296/PhonePe-Transaction-User-Insights) | PhonePe data in MySQL with a dashboard |
 | [Yes Bank Stock Prediction](https://github.com/Abhinav1296/Yes-Bank-Closing-Stock-Prediction) | Price regression, test R² 0.98 |
+| [Blood Donor System](https://github.com/Abhinav1296/Blood-Donor-Management-System) | Checks blood stock by city and bank |
+| [File Locker](https://github.com/Abhinav1296/File-Secure-Management-System) | Locks files with a password |
 | [CosmoBot Planner](https://github.com/Abhinav1296/CosmoBot-Meeting-Planner) | Meeting planner web app |
 | [FitLife](https://github.com/Abhinav1296/FitLife) | Fitness website |
 

@@ -161,7 +161,7 @@
       "teaching",
       "deep-learning"
     ],
-    "show": 14,
+    "show": 17,
     "written": {
       "fridge": {
         "name": "Frost",
@@ -219,7 +219,10 @@
       "PhonePe-Transaction-User-Insights": {
         "name": "PhonePe Insights",
         "text": "PhonePe data in MySQL with a dashboard"
-      }
+      },
+      "Shopper-Spectrum": { "name": "Shopper Spectrum", "text": "Groups shoppers, suggests products" },
+      "Blood-Donor-Management-System": { "name": "Blood Donor System", "text": "Checks blood stock by city and bank" },
+      "File-Secure-Management-System": { "name": "File Locker", "text": "Locks files with a password" }
     }
   }
 }
