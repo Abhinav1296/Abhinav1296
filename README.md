@@ -108,6 +108,7 @@ Computer Vision, First Principles, Coursera
 
 | Repository | What it does |
 | :-- | :-- |
+| [File Locker](https://github.com/Abhinav1296/File-Secure-Management-System) | Locks files with a password |
 | [RAG Workbench](https://github.com/Abhinav1296/RAG) | Working notes on retrieval, in code |
 | [Frost](https://github.com/Abhinav1296/fridge) | Turns a fridge photo into meals ([live](https://fridge-mu-fawn.vercel.app)) |
 | [Azure Iris MLOps](https://github.com/Abhinav1296/azure-iris-mlops) | Tested model service on Azure |
@@ -122,7 +123,6 @@ Computer Vision, First Principles, Coursera
 | [PhonePe Insights](https://github.com/Abhinav1296/PhonePe-Transaction-User-Insights) | PhonePe data in MySQL with a dashboard |
 | [Yes Bank Stock Prediction](https://github.com/Abhinav1296/Yes-Bank-Closing-Stock-Prediction) | Price regression, test R² 0.98 |
 | [Blood Donor System](https://github.com/Abhinav1296/Blood-Donor-Management-System) | Checks blood stock by city and bank |
-| [File Locker](https://github.com/Abhinav1296/File-Secure-Management-System) | Locks files with a password |
 | [CosmoBot Planner](https://github.com/Abhinav1296/CosmoBot-Meeting-Planner) | Meeting planner web app |
 | [FitLife](https://github.com/Abhinav1296/FitLife) | Fitness website |
 

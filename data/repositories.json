@@ -1,5 +1,12 @@
 [
  {
+  "name": "File-Secure-Management-System",
+  "url": "https://github.com/Abhinav1296/File-Secure-Management-System",
+  "about": "Web app that encrypts files with a password and has a recycle bin to restore deleted ones. Python, Flask",
+  "demo": "",
+  "pushed": "2026-12-23"
+ },
+ {
   "name": "RAG",
   "url": "https://github.com/Abhinav1296/RAG",
   "about": "",
@@ -135,7 +142,7 @@
  {
   "name": "Shopper-Spectrum",
   "url": "https://github.com/Abhinav1296/Shopper-Spectrum",
-  "about": "",
+  "about": "Groups online shoppers by how recently, how often and how much they buy, and suggests five similar products. Python, scikit-learn, Streamlit",
   "demo": "",
   "pushed": "2025-08-03"
  },
@@ -163,16 +170,9 @@
  {
   "name": "Blood-Donor-Management-System",
   "url": "https://github.com/Abhinav1296/Blood-Donor-Management-System",
-  "about": "",
+  "about": "Web app that checks whether a blood bank in your city has enough units of a blood type. Flask, scikit-learn",
   "demo": "",
   "pushed": "2025-06-10"
- },
- {
-  "name": "File-Secure-Management-System",
-  "url": "https://github.com/Abhinav1296/File-Secure-Management-System",
-  "about": "",
-  "demo": "",
-  "pushed": "2025-04-25"
  },
  {
   "name": "CosmoBot-Meeting-Planner",
