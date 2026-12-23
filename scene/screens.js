@@ -33,7 +33,7 @@ export function flowchart(x,y,nc,nf,T){const u=(x+.5)/nc,v=(y+.5)/nf,ar=nc/nf;
     const X=u*30,Y=v*27; // flowchart
     const bx=(cx,cy,w,h)=>{const dx=Math.abs(X-cx)-w,dy=Math.abs(Y-cy)-h,d=Math.max(dx,dy);return d<0?(d>-.62?1:.42):0},di=(cx,cy,w,h)=>{const d=Math.abs(X-cx)/w+Math.abs(Y-cy)/h;return d<1?(d>.80?1:.42):0},ln=(x0,y0,x1,y1)=>X>Math.min(x0,x1)-.3&&X<Math.max(x0,x1)+.3&&Y>Math.min(y0,y1)-.3&&Y<Math.max(y0,y1)+.3?.8:0;
     const P=[[0,bx(15,24,5,1.9)],[1,ln(15,22,15,19)],[2,di(15,15.2,6.2,3.9)],[3,Math.max(ln(5.5,15.2,9,15.2),ln(5.5,15.2,5.5,11),ln(21,15.2,24.5,15.2),ln(24.5,15.2,24.5,11))],[4,Math.max(bx(5.5,8.8,4.2,2.1),bx(24.5,8.8,4.2,2.1))],[5,Math.max(ln(5.5,6.6,5.5,3),ln(24.5,6.6,24.5,3),ln(5.5,3,10,3),ln(20,3,24.5,3))],[6,bx(15,3,5,1.9)]];
-    const t=fr(T*2)*9.2;let c=.035,hot=0;for(const[i,a]of P)if(a){const on=ss(i*.95,i*.95+.7,t)*(1-ss(8.5,9.2,t)),pk=Math.exp(-((t-i*.95-.7)**2)*1.6);c=a*(.20+.78*on);hot=a*pk*.45}
+    const t=fr(T*2+.82)*9.2;let c=.035,hot=0;for(const[i,a]of P)if(a){const on=ss(i*.95,i*.95+.7,t)*(1-ss(8.5,9.2,t)),pk=Math.exp(-((t-i*.95-.7)**2)*1.6);c=a*(.20+.78*on);hot=a*pk*.45}
     return[c+hot,c*.70+hot*.8,c*.36+hot*.6]}
 
 // a page of text with lines being read

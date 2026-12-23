@@ -5,9 +5,10 @@ export function findChrome() {
   const list = [process.env.CHROME, 'C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/usr/bin/chromium-browser'];
   const f = list.find(p => p && fs.existsSync(p)); if (!f) throw Error('Chrome was not found. Install it, or set the CHROME variable to its path.'); return f;
 }
+// On Windows through Vulkan: Direct3D crashes on the solid letters (Intel graphics, December 2026).
 // software: draw with the processor instead of a graphics card (slower, works everywhere, used on GitHub)
 export async function openPage(url, { software = false } = {}) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'scene-')), gpu = software ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : process.platform === 'win32' ? ['--enable-gpu', '--use-angle=d3d11'] : ['--enable-gpu'];
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'scene-')), gpu = software ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : process.platform === 'win32' ? ['--enable-gpu', '--use-angle=vulkan'] : ['--enable-gpu'];
   const p = spawn(findChrome(), ['--headless=new', ...gpu, '--ignore-gpu-blocklist', '--disable-background-timer-throttling', '--no-first-run', ...(process.env.CI ? ['--no-sandbox', '--disable-dev-shm-usage'] : []), '--remote-debugging-port=0', `--user-data-dir=${dir}`, 'about:blank'], { stdio: 'ignore' });
   const close = async () => { p.kill(); await wait(600); try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 4 }) } catch { } };
   try {

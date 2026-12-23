@@ -51,7 +51,7 @@ if (process.argv.includes('--year')) {
   const last = read('data/contributions.json', { total: 0 });
   // A sudden big drop means GitHub hides the private contributions from everyone else. Then the last good year stays.
   if (now.total < last.total * .6) {
-    say('warning', `The year was NOT updated. GitHub shows the public ${now.total} contributions, but the drawing has ${last.total}. To fix it: open https://github.com/${user}, click "Contribution settings" above the graph and switch on "Private contributions". The next Monday update then works by itself.`);
+    say('warning', `The year was NOT updated. GitHub shows the public ${now.total} contributions, but the drawing has ${last.total}. To fix it: open https://github.com/${user}, click "Contribution settings" above the graph and switch on "Private contributions". The next daily update then works by itself.`);
     write('data/contributions.json', JSON.stringify({ ...last, checked: today }) + '\n');
   } else { write('data/contributions.json', JSON.stringify({ total: now.total, checked: today, days: now.days }) + '\n');say('', `Contributions: ${now.total} (before: ${last.total}).`) }
 }

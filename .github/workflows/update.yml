@@ -1,17 +1,16 @@
 # Keeps the profile current by itself.
-#   every day      repository list
-#   every Monday   the contribution year, drawn again if it changed (about an hour, on up to 20 of GitHub's computers, free for public repositories)
+#   every day      repository list and the contribution year, which is drawn again (325 frames, on 20 of GitHub's computers at once, free for public repositories)
 #   on a push      README and page again, and only the pictures whose content changed
 #   by hand        Actions > Update profile > Run workflow; name pictures to force them, for example after changing scene/
 name: Update profile
 on:
-  schedule: [{ cron: '23 4 * * 0,2-6' }, { cron: '23 4 * * 1' }]
+  schedule: [{ cron: '23 4 * * *' }]
   push:
     branches: [main]
     paths: [content.json, 'data/**', 'scene/**', 'site/**', 'tools/**', '.github/workflows/update.yml']
   workflow_dispatch:
     inputs:
-      pictures: { description: 'Pictures to draw again ("year year-over", or "all"). Empty: only what is out of date.', required: false }
+      pictures: { description: 'Pictures to draw again ("work work-phone", or "all"). Empty: only what is out of date.', required: false }
       year: { description: 'Fetch the contribution year now', type: boolean, default: true }
 concurrency: { group: update, cancel-in-progress: false }
 permissions: { contents: write, pages: write, id-token: write }
@@ -31,7 +30,7 @@ jobs:
           git fetch -q --depth 1 origin media
           mkdir -p media && git show FETCH_HEAD:drawn.json > media/drawn.json
       - name: Fetch repositories and contributions
-        env: { GITHUB_TOKEN: '${{ github.token }}', YEAR: "${{ github.event.schedule == '23 4 * * 1' || inputs.year }}" }
+        env: { GITHUB_TOKEN: '${{ github.token }}', YEAR: "${{ github.event_name == 'schedule' || inputs.year }}" }
         run: |
           if [ "$YEAR" = true ]; then node tools/refresh.mjs --year; else node tools/refresh.mjs; fi
       - run: node tools/build.mjs

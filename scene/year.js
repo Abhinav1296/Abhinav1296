@@ -1,22 +1,68 @@
-// The contribution year as a district: one building per day, taller on busier days, a street every four weeks.
+// The last twelve months: one tower per day, taller on busier days. Empty days are a dark tile in the ground.
+// year:       a film. The days rise month by month, then the total comes out of the ground behind them. Phones get the year in two rows.
+// year-strip: a very wide still picture. In the README the reader scrolls it back from today to a year ago.
 // Days come from data/contributions.json. Nothing here invents a number.
-import { rnd, setSeed, setSigns, tower, upload, frame, grid, SEC } from './engine.js';
-import { small } from './buildings.js';
-import { SEED, glide, mix } from './projects.js';
+import { rnd, setSeed, setSigns, setWords, upload, frame, grid } from './engine.js';
+import { small, tower } from './buildings.js';
+import { SEED, clamp, push, punch, through } from './projects.js';
 import * as L from './layout.js';
 
-let data,ready=false;export const init=d=>{data=d};export const forget=()=>{ready=false};
-const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],front=L.YEAR_FRONT;
-function world(){if(ready)return;ready=true;setSeed(SEED);grid.NX=160;grid.NZ=160;setSigns(MONTHS);const day={};
-  data.days.forEach(([date,level],n)=>{day[L.weekX(Math.floor(n/7))+','+L.dayZ(n%7)]=[level,n]});
-  upload((x,z)=>{const a=((x%5)+5)%5,D=day[x+','+z],s=rnd();
-    if(D){const l=D[0],b=[[.5,.5,.43,.43,0,.06,2,50+s]];if(l){const h=L.DAY_HEIGHT[l],S=l*100+s*.9;b.push([.5,.5,.37,.37,.06,l>2?h*.7:h,1,S]);if(l>2)b.push([.5,.5,.28,.28,h*.7,h,1,S]);if(l>3)b.push([.5,.5,.012,.012,h,h+.5,6,S],[.5,.5,.02,.02,h+.5,h+.54,7,S])}b.ld=1;return b}
-    if(a==0)return null;if(x>=-32&&x<=35&&z>=front-2&&z<=front+7)return null;
-    let q=.22+.35*rnd();const r=rnd(),r2=rnd();if(z>front+9&&z<130){q=.5+.9*Math.pow(r2,1.4);if(r<.35)q=1.6+1.5*r2;if(z>front+14&&r<.12)q=3.2+1.9*r2}else if(x>35&&z>8){if(r<.35)q=1+1.6*r2}
-    return tower(q,small(),small(),.5,.5)})}
-const view=(o,T,spp,sway,clock)=>{const a=6.2831853*T;return frame({pos:[o.x+sway*Math.sin(a),o.y+.12*sway*(Math.cos(a)-1),o.z],look:[o.lx+sway*.6*Math.sin(a),o.ly,o.lz],hf:o.hf,sun:[o.sx,o.sy,1],T,ck:2,expo:o.ex,vig:o.vg,yr:1,yt:clock,nline:o.title,nd:o.nd,title:[`${data.total.toLocaleString('en-US')} contributions`,'in the last year']},spp)};
-export const scenes={
-  year(t,spp,tall){world();return view(tall?L.YEAR_TALL:L.YEAR,t,spp,2.2,t*SEC)},
-  'year-over'(t,spp,tall){world();return view(tall?L.YEAR_OVER_TALL:L.YEAR_OVER,t,spp,0,6)},
-  'year-lift'(t,spp){world();const n=36,i=Math.round(t*n);return view({...mix(L.YEAR,L.YEAR_OVER,glide((i+1)/(n+1))),title:0},((i-n)/144+1)%1,spp,0,6)},
+let data, now = '', order, word, months, clock;
+export const init = d => { data = d; };
+export const forget = () => { now = ''; };
+const STEEL = 6, LAMP = 7, BRONZE = 8, PANEL = 12, EMPTY = 13, DAY = 14, NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+function world(kind) {
+  if (now === kind) return; now = kind; setSeed(SEED); grid.NX = 160; grid.NZ = 200;
+  const Y = L.YEAR[kind], days = data.days, cells = {}; order = {};
+  const put = (x, z, n, b) => { for (let i = Math.floor(x - b[2]); i <= Math.floor(x + b[2] - 1e-6); i++) { (cells[i + ',' + z] ??= []).push([x - i, ...b.slice(1)]); order[i + ',' + z] ??= n; } };
+  // a sign where a month begins; a month that has less than two weeks left at either end gets none
+  // quiet weeks pass quickly, busy weeks take their time: clock[w] is when week w begins, from 0 to 1
+  const weeks = Math.ceil(days.length / 7), busy = Array.from({length: weeks}, (_, w) => .5 + days.slice(w * 7, w * 7 + 7).filter(d => d[1]).length), soft = busy.map((_, w) => { let a = 0, n = 0; for (let k = -3; k <= 3; k++) if (busy[w + k] != null) { a += busy[w + k] * (4 - Math.abs(k)); n += 4 - Math.abs(k); } return a / n; });
+  clock = [0]; for (const b of soft) clock.push(clock.at(-1) + b); clock = clock.map(c => c / clock.at(-1));
+  months = []; let last = days[0][0].slice(0, 7);
+  for (let w = 1; w < weeks; w++) { const m = days[w * 7][0].slice(0, 7); if (m !== last) { last = m; if (w <= weeks - 2) months.push([w, NAMES[m.slice(5) - 1]]); } }
+  const wide = setSigns([...NAMES]), S = Y.sign, total = `${data.total.toLocaleString('en-US')} CONTRIBUTIONS`;
+  if (Y.letters) { const w = setWords([{text: total, weight: 800, space: .03}]), h = Math.min(Y.letters.max, Y.letters.width / w[0]); word = {i: 0, x: Y.x, z: Y.letters.z, d: .55, h, stone: Y.letters.y, half: w[0] * h / 2}; } else { setWords([]); word = null; }
+  days.forEach(([, level], n) => {
+    const [x, z] = L.daySpot(n, kind), key = x + ',' + z, seed = level * 100 + rnd() * 90, h = L.DAY_HEIGHT[level], b = [[.5, .5, .43, .43, 0, .05, EMPTY, seed % 100]]; order[key] = n;
+    if (level) { b.push([.5, .5, .37, .37, .05, level > 2 ? h * .72 : h, DAY, seed]); if (level > 2) b.push([.5, .5, .39, .39, h * .72, h * .72 + .04, BRONZE, .3], [.5, .5, .28, .28, h * .72 + .04, h, DAY, seed]); if (level > 3) b.push([.5, .5, .012, .012, h, h + .5, STEEL, .4], [.5, .5, .02, .02, h + .5, h + .54, LAMP, .4]); }
+    cells[key] = b;
+  });
+  for (const [w, name] of months) { const [x0, z0] = L.daySpot(w * 7 + 6, kind), i = NAMES.indexOf(name), half = wide[i] * S / 2 + S * .2, x = x0 + 1 - half, z = z0 - 2; // starts at the left edge of its first week
+    put(x, z, w * 7, [0, .6, half, .03, .16, .16 + S, PANEL, i]); for (const s of [-1, 1]) put(x + s * half * .7, z, w * 7, [0, .65, .02, .02, 0, .16 + S, STEEL, .3]); }
+  const zs = days.map((_, n) => L.daySpot(n, kind)[1]), front = Math.min(...zs), back = Math.max(...zs), xs = days.map((_, n) => L.daySpot(n, kind)[0]), x0 = Math.min(...xs) - 1, x1 = Math.max(...xs) + 1;
+  upload((x, z) => {
+    if (z >= 150) z -= 200; const q = rnd(), r = rnd(), hx = small(), hz = small(), c = cells[x + ',' + z]; if (c) return c;
+    const street = ((x % 5) + 5) % 5 == 0 || ((z % 10) + 10) % 10 == L.YEAR_CROSS, in_ = x >= x0 && x <= x1;
+    if (word && Math.abs(z - word.z + .5) < 1.01 && Math.abs(x + .5 - word.x) < word.half + 1) return [[.5, .5, .5, .5, 0, word.stone - .12, 3, .37], [.5, .5, .52, .52, word.stone - .12, word.stone, BRONZE, .37]];
+    if (z < front || street) return null;
+    if (in_ && z <= back + 1) return zs.includes(z) || zs.includes(z + 1) || zs.includes(z - 1) ? null : tower(.25 + .35 * q, hx, hz);
+    if (word && in_ && z < word.z) return tower(.3 + .5 * q, hx, hz);
+    if (kind == 'strip') return tower(.3 + .6 * q, hx, hz);
+    return tower(in_ ? 1 + 2.2 * q + (r < .25 ? 2 * q : 0) : z < back + 2 ? .5 + 1.4 * q : .9 + 2.4 * q + (r < .3 ? 2 + 2 * q : 0), hx, hz);
+  });
+}
+
+const at = n => { const w = Math.min(clock.length - 2, Math.floor(n / 7)); return clock[w] + (clock[w + 1] - clock[w]) * (n / 7 - w); };       // when day n rises, 0 to 1
+const week = c => { let w = 0; while (w < clock.length - 2 && clock[w + 1] < c) w++; return w + clamp((c - clock[w]) / (clock[w + 1] - clock[w])); };
+const street = (s, kind) => { let a = 0; for (let k = -6; k <= 6; k++) { const w = week(clamp((s + k * .12 - L.YEAR_FILM.first) / L.YEAR_FILM.days)), i = Math.min(clock.length - 3, Math.floor(w)), x = n => L.daySpot(n * 7, kind)[0]; a += x(i) + (x(i + 1) - x(i)) * (w - i); } return a / 13; };       // where the camera is along the year
+
+function year(t, spp, tall) {
+  const kind = tall ? 'tall' : 'wide', F = L.YEAR_FILM, Y = L.YEAR[kind]; world(kind);
+  const s = Math.min(F.seconds, t * F.seconds * F.frames / (F.frames - 1)), end = s >= F.seconds - 1e-6, p = through(Y.path, s).slice(1), u = punch((s - F.total) / 1.25);
+  const y = word.stone - (word.h + word.stone + .05) * (1 - u), hit = s - F.total - .12, after = clamp((s - F.total) / 2), burst = hit > 0 ? Math.exp(-hit * 1.6) : 0, shake = hit > 0 ? Math.exp(-hit * 3.4) * .05 : 0, j = (k, f) => Math.sin(s * f * 7.1 + k * 3.7) * shake;
+  const dust = hit > 0 ? [-.66, 0, .66].map(k => ({x: word.x + k * word.half, z: word.z - .8, r: 1.6 + 1.4 * (1 - Math.exp(-hit * 1.6)), h: .8 + 1.6 * (1 - Math.exp(-hit * 1.2)), n: 1.0 * clamp(hit * 7) * Math.exp(-hit), w: word.half * .36})) : [];
+  const rise = end ? null : (x, z, h) => {
+    if (Math.abs(z - word.z + .5) < 1.01 && Math.abs(x + .5 - word.x) < word.half + 1) return [word.stone - Math.max(0, y), 1];
+    const n = order[x + ',' + z]; if (n == null) return [0, 1]; const v = (s - F.first - at(n) * F.days) / .62; return [(h + .06) * (1 - push(v)), clamp(v * 1.4 - .3)]; };
+  const go = p[7] ? street(s, kind) * p[7] : 0; p[0] += go; p[3] += go;
+  return frame({pos: [p[0] + j(1, 5), p[1] + j(2, 6), p[2]], look: [p[3], p[4] + j(3, 5), p[5]], hf: p[6], sun: [.10, .030, 1], expo: 1.02, vig: .42, dawn: .42, city: .75, mist: Y.mist, cross: L.YEAR_CROSS, plaza: [-80, 80, -90, L.YEAR_FRONT - 1],
+    glow: .3 + .5 * burst, rise, dust, words: [{...word, y, on: 1}], sec: s - F.seconds, drive: s - F.seconds, T: s / 8, fade: clamp(s / .3 + .15)}, end ? spp * 6 : spp);
+}
+
+export const scenes = {
+  year,
+  'year-strip'(t, spp) { world('strip'); const Y = L.YEAR.strip;
+    return frame({pos: Y.pos, look: Y.look, hf: Y.hf, broom: Y.broom, sun: [.10, .05, 1], expo: 1.05, vig: 0, dawn: .42, city: .7, mist: .002, cross: L.YEAR_CROSS, plaza: [-80, 80, -90, L.YEAR_FRONT - 1], glow: .22, sec: 0, drive: 0, T: 0}, spp); },
 };

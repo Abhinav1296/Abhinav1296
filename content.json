@@ -33,26 +33,30 @@
       "building": "face",
       "text": "Checks a video three ways, by pixels, frequencies and skin pulse, and says whether it is real or fake.",
       "url": "https://github.com/Abhinav1296/Deepfake-Detection",
-      "demo": "https://huggingface.co/spaces/Abhinav23124/Deepfake-Detection"
+      "demo": "https://huggingface.co/spaces/Abhinav23124/Deepfake-Detection",
+      "number": "0.92 AUC"
     },
     {
       "name": "Brain Tumor",
       "building": "brain",
       "text": "Sorts brain MRI scans into three tumour types or no tumour, then writes a PDF report.",
-      "url": "https://github.com/Abhinav1296/Brain-Tumor-Detection"
+      "url": "https://github.com/Abhinav1296/Brain-Tumor-Detection",
+      "number": "95% accuracy"
     },
     {
       "name": "AI Cardiologist",
       "building": "ecg",
       "text": "Reads a picture of a 12-lead ECG and marks the region that led to its answer.",
       "url": "https://abhiii.me",
-      "linkText": "See it in the portfolio"
+      "linkText": "See it in the portfolio",
+      "number": "12-lead ECG"
     },
     {
       "name": "Swara",
       "building": "sound",
       "text": "A music app for Telugu songs only, with synced lyrics.",
-      "url": "https://github.com/Abhinav1296/swara-music"
+      "url": "https://github.com/Abhinav1296/swara-music",
+      "number": "33,400 songs"
     },
     {
       "name": "ChartGenie",
@@ -65,7 +69,8 @@
       "building": "page",
       "text": "Answers questions about municipal bye-laws and cites the page each answer came from.",
       "url": "https://github.com/Abhinav1296/Civic-Ray",
-      "demo": "https://huggingface.co/spaces/Abhinav23124/Civic-Ray"
+      "demo": "https://huggingface.co/spaces/Abhinav23124/Civic-Ray",
+      "number": "2 modes"
     }
   ],
   "work": [
@@ -207,8 +212,14 @@
         "name": "Vaccination Analysis",
         "text": "Notebook and Power BI report"
       },
-      "FitLife": {"name": "FitLife", "text": "Fitness website"},
-      "PhonePe-Transaction-User-Insights": {"name": "PhonePe Insights", "text": "PhonePe data in MySQL with a dashboard"}
+      "FitLife": {
+        "name": "FitLife",
+        "text": "Fitness website"
+      },
+      "PhonePe-Transaction-User-Insights": {
+        "name": "PhonePe Insights",
+        "text": "PhonePe data in MySQL with a dashboard"
+      }
     }
   }
 }

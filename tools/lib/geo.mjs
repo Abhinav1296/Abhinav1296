@@ -1,32 +1,39 @@
-// Works out where each building is on screen, in percent of the picture, so the page knows what the pointer is on.
-import { PROJECT_SPOTS, PROJECT_TOP, OVER, OVER_TALL, YEAR_OVER, YEAR_OVER_TALL, DAY_HEIGHT, PICTURES, weekX, dayZ, project } from '../../scene/layout.js';
-const ratio = n => PICTURES[n].w / PICTURES[n].h, r1 = v => Math.round(v * 10) / 10, r2 = v => Math.round(v * 100) / 100;
+// Where buildings and days are in the pictures, computed with the same camera that draws them.
+// Used for the pointer areas of the web page and for the project bars of the README.
+import * as L from '../../scene/layout.js';
+const r1 = v => Math.round(v * 10) / 10, ratio = n => L.PICTURES[n].w / L.PICTURES[n].h;
 
+// box around each project building, in percent: [left, top, right, bottom]
 function landmarks(spots, projects, cam, aspect) {
-  return spots.map(([X, Z], i) => {
-    const p = []; for (const s of [-cam.sway, 0, cam.sway]) for (const a of [-1.8, 1.8]) for (const y of [0, PROJECT_TOP[projects[i].building] + .65]) p.push(project(cam, aspect, [X + a, y, Z - .8], s));
-    const x = p.map(q => q[0]), y = p.map(q => q[1]); return [Math.min(...x), Math.min(...y), Math.max(...x), Math.max(...y)].map(r1);
+  return spots.map(([x, z], k) => {
+    const p = []; for (const dx of [-1.6, 1.6]) for (const y of [0, L.PROJECT_TOP[projects[k].building] + .65]) p.push(L.project(cam, aspect, [x + dx, y, z - .8]));
+    return [Math.min(...p.map(q => q[0])), Math.min(...p.map(q => q[1])), Math.max(...p.map(q => q[0])), Math.max(...p.map(q => q[1]))].map(r1);
   });
 }
-function boxes(days, cam, aspect) {
-  return days.map(([, l], n) => {
-    const x = weekX(Math.floor(n / 7)) + .5, z = dayZ(n % 7) + .5, f = l ? .37 : .43, h = l ? DAY_HEIGHT[l] : .06;
-    return [0, h].flatMap(y => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => project(cam, aspect, [x + a * f, y, z + b * f]).map(r2)));
+// the last camera of the year film, the one that stays
+function yearCamera(kind) { const [, x, y, z, lx, ly, lz, hf] = L.YEAR[kind].path.at(-1); return { x, y, z, lx, ly, lz, hf } }
+// eight corners of each day's tower, in percent: four on the ground, four on the roof
+function boxes(days, kind, aspect) {
+  const cam = yearCamera(kind);
+  return days.map(([, level], n) => {
+    const [x, z] = L.daySpot(n, kind), f = level ? .37 : .43, h = level ? L.DAY_HEIGHT[level] : .06;
+    return [0, h].flatMap(y => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => L.project(cam, aspect, [x + .5 + a * f, y, z + .5 + b * f]).map(r1)));
   });
 }
-export function months(days, cam, aspect) {
-  const o = []; let last;
-  days.forEach(([d], n) => { if (d.slice(0, 7) === last) return; last = d.slice(0, 7); if (n < 7 && +d.slice(8) > 1) return; o.push([d.slice(5, 7), ...project(cam, aspect, [weekX(Math.floor(n / 7)) + .5, 0, 22.6]).map(r1)]) });
-  return o;
+// days from near to far, so the tower in front is found first
+function nearest(days, kind) { const c = yearCamera(kind), d = n => { const [x, z] = L.daySpot(n, kind); return Math.hypot(x + .5 - c.x, z + .5 - c.z) }; return days.map((_, n) => n).sort((a, b) => d(a) - d(b)) }
+
+// the building of project k in the first picture of its loop: middle x, middle y, width, as parts of the picture
+const MIDDLE = { ecg: 1.8, sound: 2.0 };
+export function inLoop(k, building) {
+  const [x, z] = L.PROJECT_SPOTS.wide[k], at = dx => L.project(L.HERO[k], ratio('loop' + k), [x + dx, MIDDLE[building] || 2.2, z - 1]), a = at(1.2), b = at(-1.2);
+  return [(a[0] + b[0]) / 200, (a[1] + b[1]) / 200, Math.abs(a[0] - b[0]) / 100];
 }
-// every second month at the far end of the year, where the names would run into each other
-export const monthShown = (i, count, phone) => !(i && i < count - 1 && i < (phone ? 6 : 5) && i % 2);
-const nearest = (days, c) => days.map((_, n) => [Math.hypot(weekX(Math.floor(n / 7)) + .5 - c.x, dayZ(n % 7) + .5 - c.z), n]).sort((a, b) => a[0] - b[0]).map(v => v[1]);
 
 export function geo(content, year) {
-  const w = ratio('year-over'), t = ratio('year-over-phone'), D = year.days;
   return {
-    wide: landmarks(PROJECT_SPOTS.wide, content.projects, OVER, ratio('overview')), tall: landmarks(PROJECT_SPOTS.tall, content.projects, OVER_TALL, ratio('overview-phone')),
-    days: D, bw: boxes(D, YEAR_OVER, w), bt: boxes(D, YEAR_OVER_TALL, t), mw: months(D, YEAR_OVER, w), mt: months(D, YEAR_OVER_TALL, t), ow: nearest(D, YEAR_OVER), ot: nearest(D, YEAR_OVER_TALL),
+    wide: landmarks(L.PROJECT_SPOTS.wide, content.projects, L.FINAL, ratio('opening')), tall: landmarks(L.PROJECT_SPOTS.tall, content.projects, L.FINAL_TALL, ratio('opening-phone')),
+    middle: content.projects.map((p, k) => r1(inLoop(k, p.building)[0] * 100)),
+    days: year.days, bw: boxes(year.days, 'wide', ratio('year')), bt: boxes(year.days, 'tall', ratio('year-phone')), ow: nearest(year.days, 'wide'), ot: nearest(year.days, 'tall'),
   };
 }

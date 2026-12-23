@@ -1,57 +1,61 @@
-// Turns drawn frames (build/frames/<picture>) into the pictures of the README and the films of the page.
-//   node tools/finish.mjs year year-over      (--readme: leave the films of the page alone)
-// Result in media/, and media/drawn.json remembers what was drawn
-import fs from 'node:fs';import { spawn } from 'node:child_process';
-import { file, write, read, mark, stamp, year, PICTURES } from './lib/data.mjs';import { months, monthShown } from './lib/geo.mjs';
-import { serve } from './lib/server.mjs';import { openPage } from './lib/chrome.mjs';import * as L from '../scene/layout.js';
+// Turns drawn frames (build/frames/<picture>) into the pictures of the README and the films of the web page.
+//   node tools/finish.mjs year year-phone year-strip      (--readme: leave the films of the web page alone)
+// Result in media/, and media/drawn.json remembers what was drawn. Which files a picture gives: outputs() in lib/data.mjs
+import fs from 'node:fs'; import { spawn } from 'node:child_process';
+import { file, write, read, mark, stamp, outputs, content, PICTURES } from './lib/data.mjs'; import { inLoop } from './lib/geo.mjs';
+import { serve } from './lib/server.mjs'; import { openPage } from './lib/chrome.mjs'; import { drawBar } from './lib/bars.mjs';
 
-const args = process.argv.slice(2), readmeOnly = args.includes('--readme'), names = args.filter(a => a !== '--readme');for (const n of names) if (!PICTURES[n]) throw Error('no picture called ' + n);
-const SITE_ONLY = /^(lift|year-lift|dive)/, README_ONLY = /^(work|tools)/, LIMIT = 9.4e6;   // GitHub does not show pictures over 10 MB
-const AVIF_CRF = { flight: 40, overview: 42, year: 40, close: 40, work: 40, tools: 40 }, SRGB = ['-color_primaries', 'bt709', '-color_trc', 'iec61966-2-1', '-colorspace', 'bt709'], BT709 = ['-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-movflags', '+faststart', '-an'];
-const ffmpeg = a => new Promise((ok, no) => { const p = spawn('ffmpeg', ['-y', '-v', 'error', ...a], { stdio: ['ignore', 'ignore', 'pipe'] }); let e = ''; p.stderr.on('data', d => e += d); p.on('error', no); p.on('close', c => c ? no(Error(e.slice(-800))) : ok()) });
-const size = f => fs.statSync(file(f)).size, kb = f => Math.round(size(f) / 1024) + ' KB';
+const args = process.argv.slice(2), readmeOnly = args.includes('--readme'), names = args.filter(a => a !== '--readme'); for (const n of names) if (!PICTURES[n]) throw Error('no picture called ' + n);
+const LIMIT = 9.4e6;   // GitHub does not show pictures over 10 MB
+const SRGB = ['-color_primaries', 'bt709', '-color_trc', 'iec61966-2-1', '-colorspace', 'bt709'], BT709 = ['-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-movflags', '+faststart', '-an'];
+const ffmpeg = a => new Promise((ok, no) => { const p = spawn('ffmpeg', ['-y', '-v', 'error', ...a], { stdio: ['ignore', 'ignore', 'pipe'], env: { ...process.env, SVT_LOG: '1' } }); let e = ''; p.stderr.on('data', d => e += d); p.on('error', no); p.on('close', c => c ? no(Error(e.slice(-800))) : ok()) });
+const media = f => file('media', f), size = f => fs.statSync(media(f)).size, kb = f => Math.round(size(f) / 1024) + ' KB', frame = (n, i) => file(`build/frames/${n}/${typeof i === 'number' ? String(i).padStart(3, '0') : i}.png`);
 
-// month names for the README's view from above (the page draws its own, as text)
-async function monthNames(n) {
-  const p = PICTURES[n], phone = p.months === 'tall', all = months(year.days, phone ? L.YEAR_OVER_TALL : L.YEAR_OVER, p.w / p.h), list = all.filter((_, i) => monthShown(i, all.length, phone));
-  const { server, url } = await serve(), page = await openPage(url + '/content.json', { software: true });
-  const draw = async (list, w, h, phone) => {
-    const f = new FontFace('Jost', 'url(/scene/jost.ttf)', { weight: '100 900' });await f.load();document.fonts.add(f);
-    const c = Object.assign(document.createElement('canvas'), { width: w, height: h }), g = c.getContext('2d'), M = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');g.textAlign = 'right';g.textBaseline = 'middle';g.lineJoin = 'round';
-    for (const pass of [0, 1]) for (const [m, x, y] of list) { const z = Math.round((13 + Math.max(0, y - 20) * .14) * w / (phone ? 400 : 846)), at = [M[m - 1], x / 100 * w - .15 * z, y / 100 * h + .3 * z];g.font = `500 ${z}px Jost`; if (pass) { g.filter = 'none';g.fillStyle = 'rgb(255,233,201)';g.fillText(...at) } else { g.filter = 'blur(3px)';g.lineWidth = 2 * Math.max(2, z / 9);g.strokeText(...at);g.fillText(...at) } }
-    return c.toDataURL('image/png');
-  };
-  try { const d = await page.run(`(${draw})(${JSON.stringify(list)},${p.w},${p.h},${phone})`); write(`build/months-${n}.png`, Buffer.from(d.split(',')[1], 'base64')) } finally { await page.close(); server.close() }
-  return file(`build/months-${n}.png`);
+function drawn(n) {   // all frames there, and from the present content and code?
+  const p = PICTURES[n], missing = Array.from({ length: p.frames }, (_, i) => i).filter(i => !fs.existsSync(frame(n, i)));
+  if (missing.length) throw Error(`${n}: ${missing.length} of ${p.frames} frames are missing, draw them first: node tools/render.mjs ${n}`);
+  const s = file(`build/frames/${n}/stamp.txt`); if (fs.existsSync(s) && !fs.readFileSync(s, 'utf8').startsWith(stamp(n))) throw Error(`${n}: these frames are from before the last change, draw them again: node tools/render.mjs ${n}`);
+}
+
+// A moving picture for the README from one or more runs of frames. It plays once and stays on its last frame, unless it is a loop.
+async function moving(out, runs, { still, loop = false, crf = 46 }) {
+  const p = PICTURES[runs[0]], phone = p.w < p.h, total = runs.reduce((a, n) => a + PICTURES[n].frames, 0), times = loop ? '0' : '1', to = e => media(`readme/${out}.${e}`);
+  const input = runs.flatMap(n => ['-framerate', String(p.fps), '-i', frame(n, '%03d')]), join = runs.length > 1 ? runs.map((_, i) => `[${i}]`).join('') + `concat=n=${runs.length}:v=1:a=0,` : '';
+  const avif = q => ffmpeg([...input, '-filter_complex', `${join}hqdn3d=2:1.6:4:4,format=yuv420p10le`, '-c:v', 'libsvtav1', '-preset', '6', '-crf', String(q), '-svtav1-params', 'tune=0', ...SRGB, '-loop', times, to('avif')]);
+  // for browsers without AVIF: every second frame, counted so that the last one is kept
+  const webp = (q, w) => ffmpeg([...input, '-filter_complex', `${join}hqdn3d=2:2:4:4,select='eq(mod(n,2),${(total - 1) % 2})',setpts=N/(${p.fps / 2}*TB),scale=${w}:-2:flags=lanczos`, '-r', String(p.fps / 2), '-c:v', 'libwebp_anim', '-quality', String(q), '-compression_level', '4', '-loop', times, to('webp')]);
+  if (phone) crf += 2; await avif(crf); while (size(`readme/${out}.avif`) > LIMIT && crf < 60) await avif(crf += 4);
+  let q = 52, w = phone ? 600 : 1000; await webp(q, w); while (size(`readme/${out}.webp`) > LIMIT && w > 500) await webp(q -= 4, w -= 100);
+  await ffmpeg(['-i', frame(...still), '-frames:v', '1', '-q:v', '3', to('jpg')]);
+}
+// Films of the web page. A dive is also stored backwards, for flying out again.
+async function film(n) {
+  const p = PICTURES[n], once = !/^loop/.test(n), quick = p.fps >= 25, gop = ['-g', quick ? '12' : '72'], q = quick ? ['30', '48'] : once ? ['26', '43'] : ['28', '47'];
+  for (const [out, back] of n.startsWith('dive') ? [[n, ''], [n.replace('dive', 'rise'), ',reverse']] : [[n, '']]) {
+    const to = f => media(`site/video/${out}.${f}.mp4`), vf = px => `hqdn3d=2:1.5:4:3,scale=out_color_matrix=bt709:out_range=tv,format=${px}${back}`, input = ['-framerate', String(p.fps), '-i', frame(n, '%03d')];
+    await Promise.all([ffmpeg([...input, '-vf', vf('yuv420p'), '-c:v', 'libx264', '-preset', 'medium', '-crf', q[0], ...gop, ...BT709, to('h264')]), ffmpeg([...input, '-vf', vf('yuv420p10le'), '-c:v', 'libsvtav1', '-preset', '6', '-crf', q[1], '-svtav1-params', 'tune=0', ...gop, ...BT709, to('av1')])]);
+  }
+}
+async function bars(k) {
+  const { server, url } = await serve(), page = await openPage(url + '/content.json', { software: true }), p = content.projects[k];
+  try { for (const phone of [false, true]) { const d = await page.run(`(${drawBar})(${JSON.stringify({ src: `/build/frames/loop${k}/000.png`, name: p.name, number: p.number, phone, at: inLoop(k, p.building) })})`); fs.writeFileSync(media(`readme/bar${k}${phone ? '-phone' : ''}.webp`), Buffer.from(d.split(',')[1], 'base64')) } } finally { await page.close(); server.close() }
 }
 
 async function finish(n) {
-  const p = PICTURES[n], frames = i => file(`build/frames/${n}/${i}.png`), missing = Array.from({ length: p.frames }, (_, i) => String(i).padStart(3, '0')).filter(i => !fs.existsSync(frames(i)));
-  if (missing.length) throw Error(`${n}: ${missing.length} of ${p.frames} frames are missing, draw them first: node tools/render.mjs ${n}`);
-  const s = `build/frames/${n}/stamp.txt`; if (fs.existsSync(file(s)) && !fs.readFileSync(file(s), 'utf8').startsWith(stamp(n))) throw Error(`${n}: these frames are from before the last change, draw them again: node tools/render.mjs ${n}`);
-  const input = ['-framerate', String(p.fps), '-i', frames('%03d')], still = String(p.still || 0).padStart(3, '0');
-  for (const d of ['media/readme', 'media/site/video', 'media/site/assets']) fs.mkdirSync(file(d), { recursive: true });
-
-  if (!SITE_ONLY.test(n)) {
-    const names = p.months ? await monthNames(n) : null, over = names ? ['-i', names] : [], to = f => file(`media/readme/${n}.${f}`), kind = Object.keys(AVIF_CRF).find(k => n.startsWith(k)), first = names ? '[0][1]overlay=format=gbrp,' : '';
-    const avif = crf => ffmpeg([...input, ...over, '-filter_complex', `${first}hqdn3d=1.5:1.2:2:2,format=yuv420p10le`, '-c:v', 'libsvtav1', '-preset', '6', '-crf', String(crf), '-svtav1-params', 'tune=0', ...SRGB, '-loop', '0', to('avif')]);
-    const webp = (q, w) => ffmpeg([...input, ...over, '-filter_complex', `${first}hqdn3d=2:2:4:4,fps=12,scale=${w}:-2:flags=lanczos`, '-c:v', 'libwebp_anim', '-quality', String(q), '-compression_level', '4', '-loop', '0', to('webp')]);
-    await avif((AVIF_CRF[kind] || 42) + (p.w < p.h ? 2 : 0));
-    let q = 52, w = p.w < p.h ? 600 : 1000; await webp(q, w); while (size(`media/readme/${n}.webp`) > LIMIT && w > 500) await webp(q -= 4, w -= 100);
-    await ffmpeg(['-i', frames(still), ...over, '-filter_complex', names ? '[0][1]overlay=format=gbrp' : 'null', '-frames:v', '1', '-q:v', '3', to('jpg')]);
-    console.log(n, ...['avif', 'webp', 'jpg'].map(e => `${e} ${kb(`media/readme/${n}.${e}`)}`));
+  const p = PICTURES[n], [, kind, k] = /^(hop|loop|dive)(\d)$/.exec(n) || [], files = outputs(n), inReadme = files.some(f => f.startsWith('readme/')), onSite = files.some(f => f.startsWith('site/video/')) && !readmeOnly;
+  drawn(n); if (kind === 'loop') drawn('hop' + k);
+  for (const d of ['readme', 'site/video', 'site/assets']) fs.mkdirSync(media(d), { recursive: true });
+  if (n === 'year-strip') { await ffmpeg(['-i', frame(n, 0), '-vf', 'hqdn3d=1.5:1.5:0:0', '-c:v', 'libwebp', '-quality', '88', '-compression_level', '6', media('readme/year-strip.webp')]); fs.copyFileSync(media('readme/year-strip.webp'), media('site/assets/year-strip.webp')) }
+  else {
+    if (kind === 'loop') { await bars(+k); await moving('fly' + k, ['hop' + k, n], { still: [n, p.still] }) }
+    else if (inReadme) await moving(n, [n], { still: [n, p.still], loop: /^tools/.test(n), crf: /^(opening|year)/.test(n) ? 43 : 45 });
+    if (onSite) await film(n);
+    if (files.includes(`site/assets/${n}.jpg`)) await ffmpeg(['-i', frame(n, p.still), '-frames:v', '1', '-q:v', '3', media(`site/assets/${n}.jpg`)]);
   }
-  if (!README_ONLY.test(n) && !readmeOnly) {
-    const move = p.fps >= 25, gop = ['-g', move ? '12' : '72'], vf = (px, back) => `hqdn3d=2:1.5:5:4,scale=out_color_matrix=bt709:out_range=tv,format=${px}${back ? ',reverse' : ''}`;
-    // a dive is also stored backwards, for flying out again
-    for (const [out, back] of n.startsWith('dive') ? [[n, 0], [n.replace('dive', 'rise'), 1]] : [[n, 0]]) {
-      const to = f => file(`media/site/video/${out}.${f}.mp4`);
-      await Promise.all([ffmpeg([...input, '-vf', vf('yuv420p', back), '-c:v', 'libx264', '-preset', 'medium', '-crf', move ? '30' : '29', ...gop, ...BT709, to('h264')]), ffmpeg([...input, '-vf', vf('yuv420p10le', back), '-c:v', 'libsvtav1', '-preset', '6', '-crf', move ? '48' : '50', '-svtav1-params', 'tune=0', ...gop, ...BT709, to('av1')])]);
-      console.log(out, ...['h264', 'av1'].map(e => `${e} ${kb(`media/site/video/${out}.${e}.mp4`)}`));
-    }
-    if ('still' in p) await ffmpeg(['-i', frames(still), '-frames:v', '1', '-q:v', '4', file(`media/site/assets/${n}.jpg`)]);
-  }
-  write('media/drawn.json', JSON.stringify({ ...read('media/drawn.json', {}), [n]: mark(n) }, null, 1) + '\n');
+  if (files.length) console.log(n + ':  ' + files.filter(f => fs.existsSync(media(f))).map(f => `${f.replace(/^\w+\/(video\/|assets\/)?/, '')} ${kb(f)}`).join('  '));
+  write('media/drawn.json', JSON.stringify({ ...Object.fromEntries(Object.entries(read('media/drawn.json', {})).filter(([m]) => PICTURES[m])), [n]: mark(n), ...(kind === 'loop' && { ['hop' + k]: mark('hop' + k) }) }, null, 1) + '\n');
 }
 for (const n of names) await finish(n);
+// files that no picture gives any more
+const wanted = new Set(Object.keys(PICTURES).flatMap(outputs)); for (const d of ['readme', 'site/video', 'site/assets']) for (const f of fs.existsSync(media(d)) ? fs.readdirSync(media(d)) : []) if (!wanted.has(`${d}/${f}`)) fs.rmSync(media(`${d}/${f}`));
 process.exit(0);
