@@ -1,10 +1,10 @@
 # Keeps the profile current by itself.
-#   every hour     repository list and the contribution year, which is drawn again when it changed (325 frames in 20 parts, 14 at a time: a free account runs 20 jobs at once, and the owner's other repositories need some of them)
+#   every hour     (started by clock.yml) repository list and the contribution year, which is drawn again when it changed (325 frames in 20 parts, 14 at a time: a free account runs 20 jobs at once, and the owner's other repositories need some of them)
 #   on a push      README and page again, and only the pictures whose content changed
 #   by hand        Actions > Update profile > Run workflow; name pictures to force them, for example after changing scene/
 name: Update profile
 on:
-  schedule: [{ cron: '23 * * * *' }]   # GitHub starts these late and leaves many out: with a start every 4 hours only one of the first two came. Hence every hour
+  schedule: [{ cron: '23 * * * *' }]   # only a spare: GitHub leaves most of these out (about 3 of 15 come). The real hour is clock.yml
   push:
     branches: [main]
     paths: [content.json, 'data/**', 'scene/**', 'site/**', 'tools/**', '.github/workflows/update.yml']
@@ -19,6 +19,7 @@ jobs:
   facts:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions: { contents: write, actions: write }
     outputs: { pictures: '${{ steps.plan.outputs.pictures }}', parts: '${{ steps.plan.outputs.parts }}', shards: '${{ steps.plan.outputs.shards }}', sha: '${{ steps.save.outputs.sha }}' }
     steps:
       - uses: actions/checkout@v7
@@ -47,6 +48,13 @@ jobs:
         id: plan
         env: { PICTURES: '${{ inputs.pictures }}' }
         run: node tools/plan.mjs --github "$PICTURES"
+      - name: Start the clock if it stands still
+        if: always()
+        continue-on-error: true
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          running=$(gh run list --workflow clock.yml --limit 10 --json status --jq '[.[] | select(.status != "completed")] | length')
+          if [ "$running" = 0 ]; then gh workflow run clock.yml; else echo "The clock is running."; fi
 
   draw:
     needs: facts

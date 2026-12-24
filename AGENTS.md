@@ -29,11 +29,13 @@ A project's `building` is one of `face`, `brain`, `ecg`, `sound`, `flowchart`, `
 
 `.github/workflows/update.yml`:
 
-- every hour, as far as GitHub keeps to it (it starts timed runs late and leaves many out): fetches the contribution year, draws it again if it changed (`year`, `year-phone`, `year-strip`), and fetches the list of public repositories. A new repository joins the table once it has a description or a README. Its "live" link is the website set on the repository, and is left out while that site answers 404.
+- every hour, started by `clock.yml` (below): fetches the contribution year, draws it again if it changed (`year`, `year-phone`, `year-strip`), and fetches the list of public repositories. A new repository joins the table once it has a description or a README. Its "live" link is the website set on the repository, and is left out while that site answers 404.
 - on a push to `main`: rebuilds, and redraws only pictures whose content changed.
 - by hand (Actions, "Update profile", "Run workflow"): name pictures to force them. Needed after a change in `scene/`, because the workflow notices changed content but not changed scene code.
 
 Without a graphics card one frame takes one to several minutes. The year is fine that way: about an hour, on 14 computers at once, so that jobs of the other repositories do not have to wait. The whole city (over 2000 frames) takes GitHub about half a day; with a graphics card it takes under an hour. So after a change of project names or numbers, draw on the owner's computer and push `media` before `main`; then the workflow finds nothing left to draw.
+
+**The clock.** GitHub leaves out most timed runs (about 3 of 15 a day come), so `.github/workflows/clock.yml` is a chain instead: a run waits an hour, starts the update, and starts the next run of itself. The hour is the wait timer of the environment `one-hour` (Settings, Environments), and waiting uses no computer. Every update looks whether the clock still runs and starts it if not, and GitHub's own timer stays as a spare for that. A drawing that takes longer than the hour is not disturbed: the next update waits its turn.
 
 How it decides: `media/drawn.json` holds a fingerprint of the content inside each picture. `tools/plan.mjs` compares. A drawing that failed is therefore tried again on the next run.
 

@@ -1,0 +1,27 @@
+# Starts "Update profile" every hour. GitHub's own timer cannot: of 15 planned starts a day about 3 come.
+# Each run waits an hour, starts the update, and starts the next run of this file. While it waits it uses no computer.
+# The hour is a setting of the repository, not in this file: Settings > Environments > one-hour > Wait timer.
+# If the chain ever breaks, the next "Update profile" (GitHub's timer or a push) starts it again.
+# To stop it for good: Actions > Clock > "Disable workflow", then cancel the waiting run.
+name: Clock
+on: { workflow_dispatch: }
+concurrency: { group: clock, cancel-in-progress: false }   # so there is never a second chain
+permissions: { actions: write }
+
+jobs:
+  next:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: { name: one-hour, deployment: false }
+    env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
+    steps:
+      - name: Start the update and the next hour
+        run: |
+          try() { for i in 1 2 3 4 5; do "$@" && return; sleep 20; done; return 1; }
+          # without the wait this would start itself again and again, so then it stops here
+          wait=$(try gh api "repos/$GH_REPO/environments/one-hour" --jq '[.protection_rules[] | select(.type == "wait_timer").wait_timer] | add // 0')
+          if [ "$wait" -lt 1 ]; then echo "::error::The environment one-hour has no wait timer. Set it to 60 minutes in Settings, Environments."; exit 1; fi
+          try gh workflow run clock.yml || echo "::warning::The next hour did not start. The next update starts the clock again."
+          # an update that already waits its turn does the same work, and a second one would push it out of the queue
+          waiting=$(try gh run list --workflow update.yml --limit 20 --json status --jq '[.[] | select(.status == "pending")] | length')
+          if [ "$waiting" = 0 ]; then try gh workflow run update.yml; else echo "An update is already waiting its turn."; fi
