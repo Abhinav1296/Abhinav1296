@@ -1,10 +1,10 @@
 # Keeps the profile current by itself.
-#   every 4 hours  repository list and the contribution year, which is drawn again when it changed (325 frames, on 20 of GitHub's computers at once, free for public repositories)
+#   every hour     repository list and the contribution year, which is drawn again when it changed (325 frames in 20 parts, 14 at a time: a free account runs 20 jobs at once, and the owner's other repositories need some of them)
 #   on a push      README and page again, and only the pictures whose content changed
 #   by hand        Actions > Update profile > Run workflow; name pictures to force them, for example after changing scene/
 name: Update profile
 on:
-  schedule: [{ cron: '23 */4 * * *' }]   # GitHub often starts these late, sometimes by hours, so once a day was not enough
+  schedule: [{ cron: '23 * * * *' }]   # GitHub starts these late and leaves many out: with a start every 4 hours only one of the first two came. Hence every hour
   push:
     branches: [main]
     paths: [content.json, 'data/**', 'scene/**', 'site/**', 'tools/**', '.github/workflows/update.yml']
@@ -53,7 +53,7 @@ jobs:
     if: needs.facts.outputs.pictures != ''
     runs-on: ubuntu-latest
     timeout-minutes: 340
-    strategy: { fail-fast: false, matrix: { part: '${{ fromJSON(needs.facts.outputs.shards) }}' } }
+    strategy: { fail-fast: false, max-parallel: 14, matrix: { part: '${{ fromJSON(needs.facts.outputs.shards) }}' } }
     steps:
       - uses: actions/checkout@v7
         with: { ref: '${{ needs.facts.outputs.sha }}' }

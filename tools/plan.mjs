@@ -9,6 +9,6 @@ for (const n of [...list]) { const m = /^(hop|loop)(\d)$/.exec(n), other = m && 
 for (const n of list) if (!PICTURES[n]) throw Error(`no picture called "${n}". There are: ${Object.keys(PICTURES).join(', ')}`);
 if (i < 0) console.log(list.join(' ') || 'every picture is up to date');
 else {
-  const frames = list.reduce((a, n) => a + PICTURES[n].frames, 0), n = Math.max(Math.min(20, Math.ceil(frames / 16)), Math.ceil(frames / 40));   // 20 computers run at once; never more than 40 frames for one, because it is stopped after 340 minutes
+  const frames = list.reduce((a, n) => a + PICTURES[n].frames, 0), n = Math.max(Math.min(20, Math.ceil(frames / 16)), Math.ceil(frames / 40));   // at most 20 parts, unless that gives one computer too much; never more than 40 frames for one, because it is stopped after 340 minutes
   fs.appendFileSync(process.env.GITHUB_OUTPUT || 1, `pictures=${list.join(' ')}\nparts=${n}\nshards=${JSON.stringify(Array.from({ length: n }, (_, k) => k + 1))}\n`);
 }

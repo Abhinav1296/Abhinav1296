@@ -29,11 +29,11 @@ A project's `building` is one of `face`, `brain`, `ecg`, `sound`, `flowchart`, `
 
 `.github/workflows/update.yml`:
 
-- every 4 hours: fetches the contribution year, draws it again if it changed (`year`, `year-phone`, `year-strip`), and fetches the list of public repositories. A new repository joins the table once it has a description or a README. Its "live" link is the website set on the repository, and is left out while that site answers 404.
+- every hour, as far as GitHub keeps to it (it starts timed runs late and leaves many out): fetches the contribution year, draws it again if it changed (`year`, `year-phone`, `year-strip`), and fetches the list of public repositories. A new repository joins the table once it has a description or a README. Its "live" link is the website set on the repository, and is left out while that site answers 404.
 - on a push to `main`: rebuilds, and redraws only pictures whose content changed.
 - by hand (Actions, "Update profile", "Run workflow"): name pictures to force them. Needed after a change in `scene/`, because the workflow notices changed content but not changed scene code.
 
-Without a graphics card one frame takes one to several minutes. The year is fine that way. The whole city (over 2000 frames) takes GitHub about half a day; with a graphics card it takes under an hour. So after a change of project names or numbers, draw on the owner's computer and push `media` before `main`; then the workflow finds nothing left to draw.
+Without a graphics card one frame takes one to several minutes. The year is fine that way: about an hour, on 14 computers at once, so that jobs of the other repositories do not have to wait. The whole city (over 2000 frames) takes GitHub about half a day; with a graphics card it takes under an hour. So after a change of project names or numbers, draw on the owner's computer and push `media` before `main`; then the workflow finds nothing left to draw.
 
 How it decides: `media/drawn.json` holds a fingerprint of the content inside each picture. `tools/plan.mjs` compares. A drawing that failed is therefore tried again on the next run.
 
