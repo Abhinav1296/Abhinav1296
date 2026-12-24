@@ -1,10 +1,10 @@
 # Keeps the profile current by itself.
-#   every day      repository list and the contribution year, which is drawn again (325 frames, on 20 of GitHub's computers at once, free for public repositories)
+#   every 4 hours  repository list and the contribution year, which is drawn again when it changed (325 frames, on 20 of GitHub's computers at once, free for public repositories)
 #   on a push      README and page again, and only the pictures whose content changed
 #   by hand        Actions > Update profile > Run workflow; name pictures to force them, for example after changing scene/
 name: Update profile
 on:
-  schedule: [{ cron: '23 4 * * *' }]
+  schedule: [{ cron: '23 */4 * * *' }]   # GitHub often starts these late, sometimes by hours, so once a day was not enough
   push:
     branches: [main]
     paths: [content.json, 'data/**', 'scene/**', 'site/**', 'tools/**', '.github/workflows/update.yml']
@@ -66,8 +66,8 @@ jobs:
 
   publish:
     needs: [facts, draw]
-    # when nothing had to be drawn, only a push or a run by hand can have changed the page
-    if: ${{ !cancelled() && needs.facts.result == 'success' && (needs.draw.result == 'success' || (needs.draw.result == 'skipped' && github.event_name != 'schedule')) }}
+    # also when nothing had to be drawn: a waiting push is dropped when a timed run comes after it, and then this run has to publish its text
+    if: ${{ !cancelled() && needs.facts.result == 'success' && (needs.draw.result == 'success' || needs.draw.result == 'skipped') }}
     runs-on: ubuntu-latest
     timeout-minutes: 120
     environment: { name: github-pages, url: '${{ steps.page.outputs.page_url }}' }

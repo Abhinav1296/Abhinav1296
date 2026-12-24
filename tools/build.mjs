@@ -39,7 +39,7 @@ const [y0, m0, d0] = year.days[0][0].split('-').map(Number), firstMonth = new Da
 // The line of words and wide spaces (14 pixels each on the profile page, where the text is smaller than on the page of the repository) under the picture has to be as long as the picture: shorter and the picture is squeezed, longer and there is a hole beside January.
 const S = PICTURES['year-strip'], H = 420, W = Math.round(S.w * H / S.h), back = `Scroll left to go back to ${firstMonth}`, strip = `<table dir="rtl"><tr><td nowrap><picture><img src="${MEDIA}year-strip.webp" width="${W}" height="${H}" alt="The same year as one long strip, month by month"></picture><br>${back}${'&emsp;'.repeat(Math.ceil((W - back.length * 5.9) / 14))}</td></tr></table>`;
 
-write('README.md', `<!-- Written by tools/build.mjs from content.json. Change content.json, not this file: the daily run writes it again. See AGENTS.md. -->
+write('README.md', `<!-- Written by tools/build.mjs from content.json. Change content.json, not this file: the automatic update writes it again. See AGENTS.md. -->
 
 <a href="${PAGE}">${picture('opening', `${C.name}, ${C.role}. A city rises from the ground, then the name, then six towers, one for each project.`)}</a>
 

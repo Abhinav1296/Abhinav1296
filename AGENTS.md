@@ -29,7 +29,7 @@ A project's `building` is one of `face`, `brain`, `ecg`, `sound`, `flowchart`, `
 
 `.github/workflows/update.yml`:
 
-- every day: fetches the contribution year and draws it again (`year`, `year-phone`, `year-strip`), and fetches the list of public repositories. A new repository joins the table once it has a description or a README. Its "live" link is the website set on the repository, and is left out while that site answers 404.
+- every 4 hours: fetches the contribution year, draws it again if it changed (`year`, `year-phone`, `year-strip`), and fetches the list of public repositories. A new repository joins the table once it has a description or a README. Its "live" link is the website set on the repository, and is left out while that site answers 404.
 - on a push to `main`: rebuilds, and redraws only pictures whose content changed.
 - by hand (Actions, "Update profile", "Run workflow"): name pictures to force them. Needed after a change in `scene/`, because the workflow notices changed content but not changed scene code.
 
@@ -47,7 +47,7 @@ Finished pictures and films are on the separate branch `media`, which is always 
 
 Needs Node 22 or newer, Chrome and ffmpeg. There is nothing to install with npm.
 
-Get the code without the 250 MB of pictures: `git clone --single-branch https://github.com/Abhinav1296/Abhinav1296`. Pull before you start, because the daily run commits here too.
+Get the code without the 250 MB of pictures: `git clone --single-branch https://github.com/Abhinav1296/Abhinav1296`. Pull before you start, because the automatic update commits here too.
 
 ```
 npm run media        once: fetch the finished pictures into media/
