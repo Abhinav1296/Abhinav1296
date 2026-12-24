@@ -82,9 +82,9 @@ Comment toxicity, stock forecasting, image classification and dashboards.
 
 </details>
 
-### 850 contributions in the last year
+### 866 contributions in the last year
 
-<a href="https://github.com/Abhinav1296?tab=overview"><picture><source media="(prefers-reduced-motion: reduce) and (max-width: 600px)" srcset="https://raw.githubusercontent.com/Abhinav1296/Abhinav1296/media/readme/year-phone.jpg"><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/Abhinav1296/Abhinav1296/media/readme/year.jpg"><source type="image/avif" media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/Abhinav1296/Abhinav1296/media/readme/year-phone.avif"><source type="image/avif" srcset="https://raw.githubusercontent.com/Abhinav1296/Abhinav1296/media/readme/year.avif"><source type="image/webp" media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/Abhinav1296/Abhinav1296/media/readme/year-phone.webp"><img src="https://raw.githubusercontent.com/Abhinav1296/Abhinav1296/media/readme/year.webp" width="100%" alt="850 contributions in the last year. Every day is a tower that rises, month by month."></picture></a>
+<a href="https://github.com/Abhinav1296?tab=overview"><picture><source media="(prefers-reduced-motion: reduce) and (max-width: 600px)" srcset="https://raw.githubusercontent.com/Abhinav1296/Abhinav1296/media/readme/year-phone.jpg"><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/Abhinav1296/Abhinav1296/media/readme/year.jpg"><source type="image/avif" media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/Abhinav1296/Abhinav1296/media/readme/year-phone.avif"><source type="image/avif" srcset="https://raw.githubusercontent.com/Abhinav1296/Abhinav1296/media/readme/year.avif"><source type="image/webp" media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/Abhinav1296/Abhinav1296/media/readme/year-phone.webp"><img src="https://raw.githubusercontent.com/Abhinav1296/Abhinav1296/media/readme/year.webp" width="100%" alt="866 contributions in the last year. Every day is a tower that rises, month by month."></picture></a>
 
 Every tower is one day. The city grows by itself, every day.
 
@@ -116,9 +116,9 @@ Computer Vision, First Principles, Coursera
 
 | Repository | What it does |
 | :-- | :-- |
+| [Frost](https://github.com/Abhinav1296/fridge) | Turns a fridge photo into meals ([live](https://fridge-mu-fawn.vercel.app)) |
 | [File Locker](https://github.com/Abhinav1296/File-Secure-Management-System) | Locks files with a password |
 | [RAG Workbench](https://github.com/Abhinav1296/RAG) | Working notes on retrieval, in code |
-| [Frost](https://github.com/Abhinav1296/fridge) | Turns a fridge photo into meals ([live](https://fridge-mu-fawn.vercel.app)) |
 | [Azure Iris MLOps](https://github.com/Abhinav1296/azure-iris-mlops) | Tested model service on Azure |
 | [AST Refactorer](https://github.com/Abhinav1296/Autonomous-AST-Refactorer) | Agent that cleans Python imports |
 | [PhonePe Pulse](https://github.com/Abhinav1296/PhonePe-Pulse-Dashboard) | Payment data by state and quarter |

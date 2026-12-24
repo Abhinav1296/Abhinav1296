@@ -1,5 +1,19 @@
 [
  {
+  "name": "fridge",
+  "url": "https://github.com/Abhinav1296/fridge",
+  "about": "",
+  "demo": "https://fridge-mu-fawn.vercel.app",
+  "pushed": "2026-12-24"
+ },
+ {
+  "name": "swara-music",
+  "url": "https://github.com/Abhinav1296/swara-music",
+  "about": "An Apple Music–style player focused exclusively on Telugu music, with lyrics",
+  "demo": "",
+  "pushed": "2026-12-24"
+ },
+ {
   "name": "File-Secure-Management-System",
   "url": "https://github.com/Abhinav1296/File-Secure-Management-System",
   "about": "Web app that encrypts files with a password and has a recycle bin to restore deleted ones. Python, Flask",
@@ -12,13 +26,6 @@
   "about": "",
   "demo": "",
   "pushed": "2026-12-17"
- },
- {
-  "name": "fridge",
-  "url": "https://github.com/Abhinav1296/fridge",
-  "about": "",
-  "demo": "https://fridge-mu-fawn.vercel.app",
-  "pushed": "2026-12-08"
  },
  {
   "name": "azure-iris-mlops",
@@ -47,13 +54,6 @@
   "about": "",
   "demo": "",
   "pushed": "2026-08-25"
- },
- {
-  "name": "swara-music",
-  "url": "https://github.com/Abhinav1296/swara-music",
-  "about": "An Apple Music–style player focused exclusively on Telugu music, with lyrics",
-  "demo": "",
-  "pushed": "2026-08-20"
  },
  {
   "name": "Autonomous-AST-Refactorer",
