@@ -1,5 +1,12 @@
 [
  {
+  "name": "RAG",
+  "url": "https://github.com/Abhinav1296/RAG",
+  "about": "",
+  "demo": "",
+  "pushed": "2026-12-29"
+ },
+ {
   "name": "fridge",
   "url": "https://github.com/Abhinav1296/fridge",
   "about": "",
@@ -19,13 +26,6 @@
   "about": "Web app that encrypts files with a password and has a recycle bin to restore deleted ones. Python, Flask",
   "demo": "",
   "pushed": "2026-12-23"
- },
- {
-  "name": "RAG",
-  "url": "https://github.com/Abhinav1296/RAG",
-  "about": "",
-  "demo": "",
-  "pushed": "2026-12-17"
  },
  {
   "name": "azure-iris-mlops",
