@@ -111,14 +111,13 @@ Computer Vision, First Principles, Coursera
 
 </details>
 <details>
-<summary><b>17 more repositories</b></summary>
+<summary><b>15 more repositories</b></summary>
 <br>
 
 | Repository | What it does |
 | :-- | :-- |
 | [ai engineering](https://github.com/Abhinav1296/ai-engineering) | One repo, one shared environment |
-| [Frost](https://github.com/Abhinav1296/fridge) | Turns a fridge photo into meals ([live](https://fridge-mu-fawn.vercel.app)) |
-| [File Locker](https://github.com/Abhinav1296/File-Secure-Management-System) | Locks files with a password |
+| [smart fridge](https://github.com/Abhinav1296/smart-fridge) | A zero-waste kitchen app with an AI agent ([live](https://fridge-mu-fawn.vercel.app)) |
 | [Azure Iris MLOps](https://github.com/Abhinav1296/azure-iris-mlops) | Tested model service on Azure |
 | [AST Refactorer](https://github.com/Abhinav1296/Autonomous-AST-Refactorer) | Agent that cleans Python imports |
 | [PhonePe Pulse](https://github.com/Abhinav1296/PhonePe-Pulse-Dashboard) | Payment data by state and quarter |
@@ -131,7 +130,6 @@ Computer Vision, First Principles, Coursera
 | [PhonePe Insights](https://github.com/Abhinav1296/PhonePe-Transaction-User-Insights) | PhonePe data in MySQL with a dashboard |
 | [Yes Bank Stock Prediction](https://github.com/Abhinav1296/Yes-Bank-Closing-Stock-Prediction) | Price regression, test R² 0.98 |
 | [Blood Donor System](https://github.com/Abhinav1296/Blood-Donor-Management-System) | Checks blood stock by city and bank |
-| [CosmoBot Planner](https://github.com/Abhinav1296/CosmoBot-Meeting-Planner) | Meeting planner web app |
 | [FitLife](https://github.com/Abhinav1296/FitLife) | Fitness website |
 
 </details>
