@@ -161,7 +161,7 @@
       "teaching",
       "deep-learning"
     ],
-    "show": 17,
+    "show": 15,
     "written": {
       "fridge": {
         "name": "Frost",
@@ -200,10 +200,6 @@
         "name": "Fish Classification",
         "text": "Sorts fish photos, 11 categories"
       },
-      "CosmoBot-Meeting-Planner": {
-        "name": "CosmoBot Planner",
-        "text": "Meeting planner web app"
-      },
       "Food-Waste-Management": {
         "name": "Food Waste Management",
         "text": "Tracks surplus food and claims"
@@ -221,8 +217,7 @@
         "text": "PhonePe data in MySQL with a dashboard"
       },
       "Shopper-Spectrum": { "name": "Shopper Spectrum", "text": "Groups shoppers, suggests products" },
-      "Blood-Donor-Management-System": { "name": "Blood Donor System", "text": "Checks blood stock by city and bank" },
-      "File-Secure-Management-System": { "name": "File Locker", "text": "Locks files with a password" }
+      "Blood-Donor-Management-System": { "name": "Blood Donor System", "text": "Checks blood stock by city and bank" }
     }
   }
 }
