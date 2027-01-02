@@ -117,7 +117,7 @@ Computer Vision, First Principles, Coursera
 | Repository | What it does |
 | :-- | :-- |
 | [ai engineering](https://github.com/Abhinav1296/ai-engineering) | One repo, one shared environment |
-| [smart fridge](https://github.com/Abhinav1296/smart-fridge) | A zero-waste kitchen app with an AI agent ([live](https://fridge-mu-fawn.vercel.app)) |
+| [smart fridge](https://github.com/Abhinav1296/smart-fridge) | Agentic AI kitchen assistant: reads a fridge photo, tracks what is about to expire, and plans Indian meals that use it up. Flask, vision LLMs, ILP meal optimiser, self-trained ingredient embeddings ([live](https://fridge-mu-fawn.vercel.app)) |
 | [Azure Iris MLOps](https://github.com/Abhinav1296/azure-iris-mlops) | Tested model service on Azure |
 | [AST Refactorer](https://github.com/Abhinav1296/Autonomous-AST-Refactorer) | Agent that cleans Python imports |
 | [PhonePe Pulse](https://github.com/Abhinav1296/PhonePe-Pulse-Dashboard) | Payment data by state and quarter |

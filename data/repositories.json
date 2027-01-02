@@ -9,7 +9,7 @@
  {
   "name": "smart-fridge",
   "url": "https://github.com/Abhinav1296/smart-fridge",
-  "about": "A zero-waste kitchen app with an AI agent",
+  "about": "Agentic AI kitchen assistant: reads a fridge photo, tracks what is about to expire, and plans Indian meals that use it up. Flask, vision LLMs, ILP meal optimiser, self-trained ingredient embeddings",
   "demo": "https://fridge-mu-fawn.vercel.app",
   "pushed": "2026-12-24"
  },
